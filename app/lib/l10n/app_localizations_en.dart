@@ -1623,4 +1623,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String downloadFailed(String error) {
     return 'Download failed: $error';
   }
+
+  @override
+  String get reviewCaptures => 'Review pages';
+
+  @override
+  String get reviewCapturesHint =>
+      'These pages aren\'t saved yet. Drag to reorder, or delete the ones you don\'t want.';
+
+  @override
+  String get discardScanTitle => 'Discard this scan?';
+
+  @override
+  String discardScanBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unsaved pages will be deleted.',
+      one: '1 unsaved page will be deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keepScanning => 'Keep scanning';
+
+  @override
+  String scanSaveFailed(String error) {
+    return 'The scan couldn\'t be saved: $error. Your pages are kept, so you can try again.';
+  }
 }

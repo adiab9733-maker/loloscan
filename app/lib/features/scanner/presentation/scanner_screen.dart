@@ -21,6 +21,7 @@ import '../../backup/application/backup_settings.dart';
 import '../../settings/settings_controller.dart';
 import '../application/scan_service.dart';
 import '../domain/scan_mode.dart';
+import 'capture_review_screen.dart';
 import 'quad_painter.dart';
 
 class _LumaFrame {
@@ -56,7 +57,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   late ScanMode _mode = widget.mode;
   final _captures = <Capture>[];
   final _tracker = StabilityTracker();
-  final _sessionId = const Uuid().v4();
+  // A resumed scan keeps its session id, so its draft stays until saved.
+  late final _sessionId = widget.resumeSessionId ?? const Uuid().v4();
   FrameAnalysis? _analysis;
   double _progress = 0;
   bool _analysing = false;
@@ -76,7 +78,6 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final resumeId = widget.resumeSessionId;
     if (pending != null && pending['id'] == resumeId) {
       _captures.addAll((pending['captures'] as List).map((e) => Capture.fromJson(e as Map<String, dynamic>)));
-      ref.read(documentRepositoryProvider).clearScanSession(resumeId!);
     }
     if (_mode == ScanMode.qr) {
       WidgetsBinding.instance.addPostFrameCallback((_) => context.pushReplacement(Routes.qr));
@@ -89,7 +90,12 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     try {
       final cams = await availableCameras();
       final back = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.back, orElse: () => cams.first);
-      final c = CameraController(back, ResolutionPreset.max, enableAudio: false, imageFormatGroup: ImageFormatGroup.yuv420);
+      final c = CameraController(
+        back,
+        ResolutionPreset.veryHigh,
+        enableAudio: false,
+        imageFormatGroup: ImageFormatGroup.yuv420,
+      );
       await c.initialize();
       await c.setFlashMode(_flash);
       _maxZoom = (await c.getMaxZoomLevel()).clamp(1, 8);
@@ -131,28 +137,35 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     _lastAnalysis = now;
     final y = frame.planes.first;
     final data = _LumaFrame(Uint8List.fromList(y.bytes), frame.width, frame.height, y.bytesPerRow);
-    compute(_analyze, data).then((a) {
-      if (!mounted) return;
-      final rotated = a.quad == null ? null : _toPreview(a.quad!);
-      final analysis = FrameAnalysis(quad: rotated, confidence: a.confidence, sharpness: a.sharpness, meanLuma: a.meanLuma);
-      final progress = _tracker.push(analysis);
-      setState(() {
-        _analysis = analysis;
-        _progress = progress;
-      });
-      if (_auto && progress >= 1) _capture();
-    }).whenComplete(() => _analysing = false);
+    compute(_analyze, data)
+        .then((a) {
+          if (!mounted) return;
+          final rotated = a.quad == null ? null : _toPreview(a.quad!);
+          final analysis = FrameAnalysis(
+            quad: rotated,
+            confidence: a.confidence,
+            sharpness: a.sharpness,
+            meanLuma: a.meanLuma,
+          );
+          final progress = _tracker.push(analysis);
+          setState(() {
+            _analysis = analysis;
+            _progress = progress;
+          });
+          if (_auto && progress >= 1) _capture();
+        })
+        .whenComplete(() => _analysing = false);
   }
 
   /// Camera frames arrive in sensor orientation; the preview is shown upright.
   Quad _toPreview(Quad q) {
     final rot = _camera?.description.sensorOrientation ?? 90;
     Pt f(Pt p) => switch (rot) {
-          90 => Pt(1 - p.y, p.x),
-          180 => Pt(1 - p.x, 1 - p.y),
-          270 => Pt(p.y, 1 - p.x),
-          _ => p,
-        };
+      90 => Pt(1 - p.y, p.x),
+      180 => Pt(1 - p.x, 1 - p.y),
+      270 => Pt(p.y, 1 - p.x),
+      _ => p,
+    };
     return Quad.fromUnordered(q.points.map(f).toList());
   }
 
@@ -178,8 +191,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       } else {
         _captures.add(Capture(path: kept, quad: quad));
       }
-      ref.read(documentRepositoryProvider).saveScanSession(
-          _sessionId, _mode.name, {'captures': _captures.map((c) => c.toJson()).toList(), 'appendTo': widget.appendTo});
+      _saveSession();
       _tracker.reset();
       if (!_mode.multiPage && !(_mode.twoSided && _captures.length < 2)) {
         await _finish();
@@ -193,6 +205,69 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     }
   }
 
+  /// Keeps the unsaved captures in the database, so a crash or a failed save
+  /// never loses them. Cleared only once the document exists.
+  void _saveSession() {
+    final repo = ref.read(documentRepositoryProvider);
+    if (_captures.isEmpty) {
+      repo.clearScanSession(_sessionId);
+      return;
+    }
+    repo.saveScanSession(_sessionId, _mode.name, {
+      'captures': _captures.map((c) => c.toJson()).toList(),
+      'appendTo': widget.appendTo,
+    });
+  }
+
+  /// Deletes capture files that no remaining capture uses (a book spread
+  /// shares one file between two pages).
+  Future<void> _deleteUnused(Iterable<Capture> removed) async {
+    final kept = _captures.map((c) => c.path).toSet();
+    await ref.read(scanServiceProvider).deleteFiles(removed.map((c) => c.path).toSet().difference(kept));
+  }
+
+  Future<void> _review() async {
+    final result = await Navigator.of(context)
+        .push<List<Capture>>(MaterialPageRoute(builder: (_) => CaptureReviewScreen(captures: List.of(_captures))));
+    if (result == null || !mounted) return;
+    final removed = _captures.where((c) => !result.contains(c)).toList();
+    setState(
+      () => _captures
+        ..clear()
+        ..addAll(result),
+    );
+    _saveSession();
+    await _deleteUnused(removed);
+  }
+
+  /// Asks before leaving with unsaved pages; on discard deletes their files
+  /// and the draft. Returns true when the screen may close.
+  Future<bool> _confirmExit() async {
+    if (_captures.isEmpty) return true;
+    final t = AppLocalizations.of(context);
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t.discardScanTitle),
+        content: Text(t.discardScanBody(_captures.length)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t.keepScanning)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.discard)),
+        ],
+      ),
+    );
+    if (discard != true) return false;
+    final removed = List.of(_captures);
+    _captures.clear();
+    _saveSession();
+    await _deleteUnused(removed);
+    return true;
+  }
+
+  Future<void> _close() async {
+    if (await _confirmExit() && mounted) context.pop();
+  }
+
   Future<void> _importFromGallery() async {
     final files = await ImagePicker().pickMultiImage(requestFullMetadata: false);
     if (files.isEmpty) return;
@@ -201,6 +276,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       final kept = await svc.keepOriginal(f.path);
       _captures.add(Capture(path: kept, quad: await svc.detect(kept)));
     }
+    _saveSession();
     setState(() {});
   }
 
@@ -211,21 +287,38 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     await _camera?.dispose();
     _camera = null;
     if (!mounted) return;
+    _saveSession();
+    Object? failure;
     final docId = await runWithProgress(context, t.processing, () async {
-      if (widget.appendTo != null) {
-        for (final c in _captures) {
-          await svc.addCapture(widget.appendTo!, c, _mode);
+      try {
+        if (widget.appendTo != null) {
+          for (final c in _captures) {
+            await svc.addCapture(widget.appendTo!, c, _mode);
+          }
+          await svc.refreshSize(widget.appendTo!);
+          return widget.appendTo!;
         }
-        await svc.refreshSize(widget.appendTo!);
-        return widget.appendTo!;
+        return (await svc.createFromCaptures(_captures, _mode)).id;
+      } catch (e) {
+        failure = e;
+        return null;
       }
-      return (await svc.createFromCaptures(_captures, _mode)).id;
     });
-    ref.read(documentRepositoryProvider).clearScanSession(_sessionId);
     ref.read(libraryRevisionProvider.notifier).bump();
-    if (docId != null) unawaited(BackgroundJobs.afterLibraryChange(ref.read(backupSettingsProvider)).catchError((_) {}));
+    if (docId == null) {
+      // Keep the draft so nothing is lost, and tell the user on the home
+      // screen, where the scan can be resumed.
+      final message = failure is FileSystemException
+          ? (failure as FileSystemException).message
+          : '${failure ?? t.processing}';
+      ref.read(scanErrorProvider.notifier).report(ScanError(message, _sessionId, _mode.name, appendTo: widget.appendTo));
+      if (mounted) context.pop();
+      return;
+    }
+    // The document exists now, so the draft can go.
+    ref.read(documentRepositoryProvider).clearScanSession(_sessionId);
+    unawaited(BackgroundJobs.afterLibraryChange(ref.read(backupSettingsProvider)).catchError((_) {}));
     if (!mounted) return;
-    if (docId == null) return context.pop();
     widget.appendTo != null ? context.pop() : context.pushReplacement(Routes.document(docId));
   }
 
@@ -239,16 +332,16 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   }
 
   String _modeLabel(AppLocalizations t, ScanMode m) => switch (m) {
-        ScanMode.document => t.scanModeDocument,
-        ScanMode.book => t.scanModeBook,
-        ScanMode.idCard => t.scanModeIdCard,
-        ScanMode.passport => t.scanModePassport,
-        ScanMode.receipt => t.scanModeReceipt,
-        ScanMode.whiteboard => t.scanModeWhiteboard,
-        ScanMode.businessCard => t.scanModeBusinessCard,
-        ScanMode.photo => t.scanModePhoto,
-        ScanMode.qr => t.scanModeQr,
-      };
+    ScanMode.document => t.scanModeDocument,
+    ScanMode.book => t.scanModeBook,
+    ScanMode.idCard => t.scanModeIdCard,
+    ScanMode.passport => t.scanModePassport,
+    ScanMode.receipt => t.scanModeReceipt,
+    ScanMode.whiteboard => t.scanModeWhiteboard,
+    ScanMode.businessCard => t.scanModeBusinessCard,
+    ScanMode.photo => t.scanModePhoto,
+    ScanMode.qr => t.scanModeQr,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -256,153 +349,214 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final scheme = Theme.of(context).colorScheme;
     final auto = ref.watch(settingsProvider).autoCapture;
     final c = _camera;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Column(children: [
-            // Top bar: close, flash, auto/manual.
-            Row(children: [
-              IconButton(color: Colors.white, icon: const Icon(Icons.close), onPressed: () => context.pop()),
-              const Spacer(),
-              IconButton(
-                color: Colors.white,
-                icon: Icon(switch (_flash) {
-                  FlashMode.off => Icons.flash_off,
-                  FlashMode.auto => Icons.flash_auto,
-                  _ => Icons.highlight,
-                }),
-                onPressed: () async {
-                  final next = switch (_flash) { FlashMode.off => FlashMode.auto, FlashMode.auto => FlashMode.torch, _ => FlashMode.off };
-                  await c?.setFlashMode(next);
-                  setState(() => _flash = next);
-                },
-              ),
-              TextButton(
-                onPressed: () => ref.read(settingsProvider.notifier).setAutoCapture(!auto),
-                child: Text(auto ? t.autoCapture : t.manualCapture, style: const TextStyle(color: Colors.white)),
-              ),
-            ]),
-            Expanded(
-              child: _error != null
-                  ? Center(child: Text(_error!, style: const TextStyle(color: Colors.white)))
-                  : c == null
+    return PopScope(
+      canPop: _captures.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Scaffold(
+          backgroundColor: Colors.black,
+          body: SafeArea(
+            child: Column(
+              children: [
+                // Top bar: close, flash, auto/manual.
+                Row(
+                  children: [
+                    IconButton(color: Colors.white, icon: const Icon(Icons.close), onPressed: _close),
+                    const Spacer(),
+                    IconButton(
+                      color: Colors.white,
+                      icon: Icon(switch (_flash) {
+                        FlashMode.off => Icons.flash_off,
+                        FlashMode.auto => Icons.flash_auto,
+                        _ => Icons.highlight,
+                      }),
+                      onPressed: () async {
+                        final next = switch (_flash) {
+                          FlashMode.off => FlashMode.auto,
+                          FlashMode.auto => FlashMode.torch,
+                          _ => FlashMode.off,
+                        };
+                        await c?.setFlashMode(next);
+                        setState(() => _flash = next);
+                      },
+                    ),
+                    TextButton(
+                      onPressed: () => ref.read(settingsProvider.notifier).setAutoCapture(!auto),
+                      child: Text(auto ? t.autoCapture : t.manualCapture, style: const TextStyle(color: Colors.white)),
+                    ),
+                  ],
+                ),
+                Expanded(
+                  child: _error != null
+                      ? Center(
+                          child: Text(_error!, style: const TextStyle(color: Colors.white)),
+                        )
+                      : c == null
                       ? const Center(child: CircularProgressIndicator())
                       : Center(
                           child: AspectRatio(
                             aspectRatio: 1 / c.value.aspectRatio,
-                            child: LayoutBuilder(builder: (context, box) {
-                              return GestureDetector(
-                                onTapUp: (d) {
-                                  final p = Offset(d.localPosition.dx / box.maxWidth, d.localPosition.dy / box.maxHeight);
-                                  c.setFocusPoint(p);
-                                  c.setExposurePoint(p);
-                                },
-                                onScaleUpdate: (d) {
-                                  final z = (_zoom * d.scale).clamp(1.0, _maxZoom);
-                                  c.setZoomLevel(z);
-                                },
-                                onScaleEnd: (_) async => _zoom = await c.getMinZoomLevel() > _zoom ? 1 : _zoom,
-                                child: Stack(fit: StackFit.expand, children: [
-                                  CameraPreview(c),
-                                  CustomPaint(painter: QuadPainter(quad: _analysis?.quad, color: scheme.primary, progress: _progress)),
-                                  if (_mode.aspect != null && _analysis?.quad == null)
-                                    Center(
-                                      child: FractionallySizedBox(
-                                        widthFactor: 0.85,
-                                        child: AspectRatio(
-                                          aspectRatio: _mode.aspect!,
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              border: Border.all(color: Colors.white70, width: 2),
-                                              borderRadius: BorderRadius.circular(12),
+                            child: LayoutBuilder(
+                              builder: (context, box) {
+                                return GestureDetector(
+                                  onTapUp: (d) {
+                                    final p = Offset(
+                                      d.localPosition.dx / box.maxWidth,
+                                      d.localPosition.dy / box.maxHeight,
+                                    );
+                                    c.setFocusPoint(p);
+                                    c.setExposurePoint(p);
+                                  },
+                                  onScaleUpdate: (d) {
+                                    final z = (_zoom * d.scale).clamp(1.0, _maxZoom);
+                                    c.setZoomLevel(z);
+                                  },
+                                  onScaleEnd: (_) async => _zoom = await c.getMinZoomLevel() > _zoom ? 1 : _zoom,
+                                  child: Stack(
+                                    fit: StackFit.expand,
+                                    children: [
+                                      CameraPreview(c),
+                                      CustomPaint(
+                                        painter: QuadPainter(
+                                          quad: _analysis?.quad,
+                                          color: scheme.primary,
+                                          progress: _progress,
+                                        ),
+                                      ),
+                                      if (_mode.aspect != null && _analysis?.quad == null)
+                                        Center(
+                                          child: FractionallySizedBox(
+                                            widthFactor: 0.85,
+                                            child: AspectRatio(
+                                              aspectRatio: _mode.aspect!,
+                                              child: DecoratedBox(
+                                                decoration: BoxDecoration(
+                                                  border: Border.all(color: Colors.white70, width: 2),
+                                                  borderRadius: BorderRadius.circular(12),
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),
+                                      Align(
+                                        alignment: const Alignment(0, -0.92),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black54,
+                                            borderRadius: BorderRadius.circular(20),
+                                          ),
+                                          child: Text(_hint(t), style: const TextStyle(color: Colors.white)),
+                                        ),
                                       ),
-                                    ),
-                                  Align(
-                                    alignment: const Alignment(0, -0.92),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                                      decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(20)),
-                                      child: Text(_hint(t), style: const TextStyle(color: Colors.white)),
-                                    ),
+                                    ],
                                   ),
-                                ]),
-                              );
-                            }),
+                                );
+                              },
+                            ),
                           ),
                         ),
-            ),
-            // Mode selector.
-            SizedBox(
-              height: 44,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                children: [
-                  for (final m in ScanMode.values)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: ChoiceChip(
-                        selected: m == _mode,
-                        avatar: Icon(m.icon, size: 18),
-                        label: Text(_modeLabel(t, m)),
-                        onSelected: (_) {
-                          if (m == ScanMode.qr) {
-                            context.pushReplacement(Routes.qr);
-                            return;
-                          }
-                          setState(() => _mode = m);
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            // Shutter row.
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-              child: Row(children: [
+                ),
+                // Mode selector.
                 SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: _captures.isEmpty
-                      ? IconButton(color: Colors.white, icon: const Icon(Icons.photo_library_outlined), onPressed: _importFromGallery)
-                      : Badge(
-                          label: Text('${_captures.length}'),
-                          child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.file(File(_captures.last.path), fit: BoxFit.cover, cacheWidth: 128)),
+                  height: 44,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    children: [
+                      for (final m in ScanMode.values)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: ChoiceChip(
+                            selected: m == _mode,
+                            avatar: Icon(m.icon, size: 18),
+                            label: Text(_modeLabel(t, m)),
+                            onSelected: (_) {
+                              if (m == ScanMode.qr) {
+                                context.pushReplacement(Routes.qr);
+                                return;
+                              }
+                              setState(() => _mode = m);
+                            },
+                          ),
                         ),
+                    ],
+                  ),
                 ),
-                const Spacer(),
-                GestureDetector(
-                  onTap: _capture,
-                  child: Stack(alignment: Alignment.center, children: [
-                    SizedBox(
-                      width: 84,
-                      height: 84,
-                      child: CircularProgressIndicator(value: auto ? _progress : 0, strokeWidth: 4, color: scheme.primary, backgroundColor: Colors.white24),
-                    ),
-                    Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(color: _capturing ? Colors.white54 : Colors.white, shape: BoxShape.circle),
-                    ),
-                  ]),
+                // Shutter row.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: _captures.isEmpty
+                            ? IconButton(
+                                color: Colors.white,
+                                icon: const Icon(Icons.photo_library_outlined),
+                                onPressed: _importFromGallery,
+                              )
+                            : Semantics(
+                                button: true,
+                                label: t.reviewCaptures,
+                                child: InkWell(
+                                  onTap: _capturing ? null : _review,
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Badge(
+                                    label: Text('${_captures.length}'),
+                                    child: ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Image.file(File(_captures.last.path), fit: BoxFit.cover, cacheWidth: 128),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: _capture,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              width: 84,
+                              height: 84,
+                              child: CircularProgressIndicator(
+                                value: auto ? _progress : 0,
+                                strokeWidth: 4,
+                                color: scheme.primary,
+                                backgroundColor: Colors.white24,
+                              ),
+                            ),
+                            Container(
+                              width: 68,
+                              height: 68,
+                              decoration: BoxDecoration(
+                                color: _capturing ? Colors.white54 : Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        width: 64,
+                        height: 64,
+                        child: _captures.isEmpty
+                            ? null
+                            : IconButton.filled(icon: const Icon(Icons.check), onPressed: _finish, tooltip: t.done),
+                      ),
+                    ],
+                  ),
                 ),
-                const Spacer(),
-                SizedBox(
-                  width: 64,
-                  height: 64,
-                  child: _captures.isEmpty
-                      ? null
-                      : IconButton.filled(icon: const Icon(Icons.check), onPressed: _finish, tooltip: t.done),
-                ),
-              ]),
+              ],
             ),
-          ]),
+          ),
         ),
       ),
     );

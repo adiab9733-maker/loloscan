@@ -879,5 +879,25 @@
         "type": "String"
       }
     }
+  },
+  "reviewCaptures": "Review pages",
+  "reviewCapturesHint": "These pages aren't saved yet. Drag to reorder, or delete the ones you don't want.",
+  "discardScanTitle": "Discard this scan?",
+  "discardScanBody": "{count, plural, =1{1 unsaved page will be deleted.} other{{count} unsaved pages will be deleted.}}",
+  "@discardScanBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keepScanning": "Keep scanning",
+  "scanSaveFailed": "The scan couldn't be saved: {error}. Your pages are kept, so you can try again.",
+  "@scanSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
   }
 }

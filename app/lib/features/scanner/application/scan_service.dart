@@ -38,10 +38,17 @@ class Capture {
 Quad? _detectInIsolate(Uint8List bytes) {
   final im = img.decodeImage(bytes);
   if (im == null) return null;
-  final oriented = img.bakeOrientation(im);
-  final small = img.copyResize(oriented, width: oriented.width >= oriented.height ? 512 : null,
-      height: oriented.width < oriented.height ? 512 : null);
-  return const DocumentDetector().analyzeLuma(ImageOps.luma(small), small.width, small.height).quad;
+  // Shrink first, then rotate the small copy: no full-size rotated copy.
+  final ifd = im.exif.imageIfd;
+  final orientation = ifd.hasOrientation ? ifd.orientation : null;
+  ifd.orientation = null;
+  final small = img.copyResize(im, width: im.width >= im.height ? 512 : null,
+      height: im.width < im.height ? 512 : null);
+  if (orientation != null && orientation != 1) {
+    small.exif.imageIfd.orientation = orientation;
+  }
+  final oriented = orientation != null && orientation != 1 ? img.bakeOrientation(small) : small;
+  return const DocumentDetector().analyzeLuma(ImageOps.luma(oriented), oriented.width, oriented.height).quad;
 }
 
 /// Orchestrates captures -> pages -> exports. Heavy pixel work always runs in
@@ -64,19 +71,16 @@ class ScanService {
 
   Future<Quad?> detect(String path) async => compute(_detectInIsolate, await File(path).readAsBytes());
 
-  /// Renders the page at full resolution and a thumbnail; updates the DB.
+  /// Renders the page (longest side at most [kPageMaxSide]) and its
+  /// thumbnail from a single decode of the original; updates the DB.
   Future<DocPage> renderPage(DocPage page) async {
     final bytes = await File(page.originalPath).readAsBytes();
-    final recipe = page.recipe.toJson();
-    final full = await compute(renderInIsolate, RenderRequest(bytes, recipe, jpegQuality: 92));
-    final thumb = await compute(renderInIsolate, RenderRequest(bytes, recipe, jpegQuality: 75, maxSide: 360));
+    final r = await compute(renderPageInIsolate, RenderRequest(bytes, page.recipe.toJson(), jpegQuality: 92));
     final renderedPath = p.join(_storage.rendered.path, '${page.id}.jpg');
     final thumbPath = p.join(_storage.thumbs.path, '${page.id}.jpg');
-    await File(renderedPath).writeAsBytes(full, flush: true);
-    await File(thumbPath).writeAsBytes(thumb, flush: true);
-    final dims = img.findDecoderForData(full)?.startDecode(full);
-    _repo.updatePage(page.id,
-        renderedPath: renderedPath, thumbPath: thumbPath, width: dims?.width, height: dims?.height);
+    await File(renderedPath).writeAsBytes(r.full, flush: true);
+    await File(thumbPath).writeAsBytes(r.thumb, flush: true);
+    _repo.updatePage(page.id, renderedPath: renderedPath, thumbPath: thumbPath, width: r.width, height: r.height);
     // Evict any cached image for these paths so the UI shows the new render.
     PaintingBinding.instance.imageCache.clear();
     return _repo.pages(page.documentId).firstWhere((x) => x.id == page.id);
@@ -271,6 +275,31 @@ class ScanService {
 
   static String _safeName(String s) => s.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
 
+  /// Deletes files in originals/, rendered/ and thumbs/ that nothing in the
+  /// library refers to (left behind by a crash or a discarded scan). Files
+  /// younger than [minAge] are skipped so captures and imports in progress
+  /// are never touched. Returns the number of bytes freed.
+  Future<int> cleanOrphans({Duration minAge = const Duration(hours: 24)}) async {
+    // Plain substring match on the file name: anything mentioned anywhere is
+    // kept, so a reference in an unexpected format can only keep a file.
+    final refs = _repo.fileReferences().join('\n');
+    final cutoff = DateTime.now().subtract(minAge);
+    var freed = 0;
+    for (final dir in [_storage.originals, _storage.rendered, _storage.thumbs]) {
+      if (!await dir.exists()) continue;
+      await for (final e in dir.list(followLinks: false)) {
+        if (e is! File) continue;
+        final name = p.basename(e.path);
+        if (refs.contains(name)) continue;
+        final stat = await e.stat();
+        if (stat.modified.isAfter(cutoff)) continue;
+        freed += stat.size;
+        await e.delete();
+      }
+    }
+    return freed;
+  }
+
   Future<void> deleteFiles(Iterable<String> paths) async {
     for (final path in paths) {
       final f = File(path);
@@ -281,3 +310,22 @@ class ScanService {
 
 final scanServiceProvider =
     Provider<ScanService>((ref) => ScanService(ref.watch(appStorageProvider), ref.watch(documentRepositoryProvider)));
+
+/// The last scan that failed to save, shown on the home screen until the user
+/// dismisses it. The scan's pages stay in the unsaved session.
+class ScanError {
+  const ScanError(this.message, this.sessionId, this.mode, {this.appendTo});
+  final String message;
+  final String? appendTo;
+  final String sessionId;
+  final String mode;
+}
+
+class ScanErrorNotifier extends Notifier<ScanError?> {
+  @override
+  ScanError? build() => null;
+  void report(ScanError e) => state = e;
+  void clear() => state = null;
+}
+
+final scanErrorProvider = NotifierProvider<ScanErrorNotifier, ScanError?>(ScanErrorNotifier.new);

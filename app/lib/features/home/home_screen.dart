@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,13 +27,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _offerSessionRecovery());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _offerSessionRecovery();
+      // Remove files left behind by crashes or discarded scans (only ones
+      // nothing refers to and older than a day). Never blocks the UI.
+      unawaited(ref.read(scanServiceProvider).cleanOrphans().then((_) {}, onError: (_) {}));
+    });
   }
 
   /// If the app was killed mid-scan, offer to resume with the saved captures.
   Future<void> _offerSessionRecovery() async {
     final pending = ref.read(documentRepositoryProvider).pendingScanSession();
-    if (pending == null || !mounted) return;
+    // A failed save is shown in the banner instead, with its own Resume.
+    if (pending == null || !mounted || ref.read(scanErrorProvider) != null) return;
     final t = AppLocalizations.of(context);
     final resume = await showDialog<bool>(
       context: context,
@@ -100,6 +108,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final favorites = ref.watch(favoriteDocumentsProvider);
     final stats = ref.watch(storageStatsProvider);
     final scheme = Theme.of(context).colorScheme;
+    final scanError = ref.watch(scanErrorProvider);
 
     return Scaffold(
       body: CustomScrollView(slivers: [
@@ -112,6 +121,42 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             IconButton(icon: const Icon(Icons.search), onPressed: () => context.go(Routes.documents)),
           ],
         ),
+        if (scanError != null)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Card(
+                color: scheme.errorContainer,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Icon(Icons.error_outline, color: scheme.onErrorContainer),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(t.scanSaveFailed(scanError.message),
+                            style: TextStyle(color: scheme.onErrorContainer)),
+                      ),
+                    ]),
+                    OverflowBar(alignment: MainAxisAlignment.end, children: [
+                      TextButton(
+                        onPressed: () => ref.read(scanErrorProvider.notifier).clear(),
+                        child: Text(MaterialLocalizations.of(context).closeButtonLabel),
+                      ),
+                      FilledButton(
+                        onPressed: () {
+                          ref.read(scanErrorProvider.notifier).clear();
+                          context.push('${Routes.scan}?mode=${scanError.mode}&resume=${scanError.sessionId}'
+                              '${scanError.appendTo == null ? '' : '&append=${scanError.appendTo}'}');
+                        },
+                        child: Text(t.resume),
+                      ),
+                    ]),
+                  ]),
+                ),
+              ),
+            ),
+          ),
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

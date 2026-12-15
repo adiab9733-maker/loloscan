@@ -18,7 +18,7 @@ import '../../sync/application/sync_engine.dart';
 import 'backup_settings.dart';
 import 'cloud_backup.dart';
 
-const appVersion = '1.3.0';
+const appVersion = '1.3.1';
 const _backupTask = 'loloscan.backup';
 const _syncTask = 'loloscan.sync';
 

@@ -17,6 +17,10 @@ phases below are sized so each ships a usable app.
 | Live edge detection, 4 corners, overlay | Built | `core/vision/document_detector.dart` (pure Dart, isolate). Paper must be brighter than background; OpenCV backend planned for harder scenes |
 | Auto-capture when stable | Built | `StabilityTracker` |
 | Manual capture, flash/torch, zoom, tap-to-focus | Built | `scanner_screen.dart` |
+| Review unsaved pages (tap the thumbnail): reorder, delete, zoom | Built | `capture_review_screen.dart` |
+| Unsaved scan draft kept until the document exists; save errors shown on Home with Resume | Built | `scanner_screen.dart`, `home_screen.dart` |
+| Confirm before discarding a scan with X/back; orphaned files cleaned (unreferenced, older than 24 h) | Built | `ScanService.cleanOrphans` |
+| Camera at `veryHigh`; saved page renders capped at 3000 px (originals untouched); one decode per page render | Built | `renderPageInIsolate` |
 | Blur / low-light detection | Built | Laplacian variance, mean luma |
 | Motion detection | Partial | Implied by stability tracker |
 | Multi-page batch, import gallery images, import PDF | Built | |

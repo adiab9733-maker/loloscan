@@ -1632,4 +1632,35 @@ class AppLocalizationsAr extends AppLocalizations {
   String downloadFailed(String error) {
     return 'فشل التنزيل: $error';
   }
+
+  @override
+  String get reviewCaptures => 'مراجعة الصفحات';
+
+  @override
+  String get reviewCapturesHint =>
+      'هذه الصفحات لم تُحفظ بعد. اسحب لإعادة الترتيب، أو احذف ما لا تريده.';
+
+  @override
+  String get discardScanTitle => 'تجاهل هذا المسح؟';
+
+  @override
+  String discardScanBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيتم حذف $count صفحة غير محفوظة.',
+      few: 'سيتم حذف $count صفحات غير محفوظة.',
+      two: 'سيتم حذف صفحتين غير محفوظتين.',
+      one: 'سيتم حذف صفحة واحدة غير محفوظة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keepScanning => 'متابعة المسح';
+
+  @override
+  String scanSaveFailed(String error) {
+    return 'تعذّر حفظ المسح: $error. صفحاتك محفوظة، ويمكنك المحاولة مرة أخرى.';
+  }
 }

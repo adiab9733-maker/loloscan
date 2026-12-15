@@ -2831,6 +2831,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download failed: {error}'**
   String downloadFailed(String error);
+
+  /// No description provided for @reviewCaptures.
+  ///
+  /// In en, this message translates to:
+  /// **'Review pages'**
+  String get reviewCaptures;
+
+  /// No description provided for @reviewCapturesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These pages aren\'t saved yet. Drag to reorder, or delete the ones you don\'t want.'**
+  String get reviewCapturesHint;
+
+  /// No description provided for @discardScanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this scan?'**
+  String get discardScanTitle;
+
+  /// No description provided for @discardScanBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unsaved page will be deleted.} other{{count} unsaved pages will be deleted.}}'**
+  String discardScanBody(int count);
+
+  /// No description provided for @keepScanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep scanning'**
+  String get keepScanning;
+
+  /// No description provided for @scanSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The scan couldn\'t be saved: {error}. Your pages are kept, so you can try again.'**
+  String scanSaveFailed(String error);
 }
 
 class _AppLocalizationsDelegate

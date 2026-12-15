@@ -442,6 +442,26 @@ class DocumentRepository {
     };
   }
 
+  /// Every stored text that can point at a file in app storage: page files,
+  /// imported PDFs, version snapshots and unsaved scan sessions. Used by the
+  /// orphan cleanup, which keeps any file whose name appears here.
+  Iterable<String> fileReferences() sync* {
+    for (final r in _ldb.db.select('SELECT original_path, rendered_path, thumb_path FROM pages')) {
+      for (final v in r.values) {
+        if (v is String) yield v;
+      }
+    }
+    for (final r in _ldb.db.select('SELECT source_pdf_path FROM documents WHERE source_pdf_path IS NOT NULL')) {
+      yield r['source_pdf_path'] as String;
+    }
+    for (final r in _ldb.db.select('SELECT snapshot_json FROM document_versions')) {
+      yield r['snapshot_json'] as String;
+    }
+    for (final r in _ldb.db.select('SELECT state_json FROM scan_sessions')) {
+      yield r['state_json'] as String;
+    }
+  }
+
   void clearScanSession(String id) => _ldb.db.execute('DELETE FROM scan_sessions WHERE id = ?', [id]);
 
   // ---------------------------------------------------------------- QR log

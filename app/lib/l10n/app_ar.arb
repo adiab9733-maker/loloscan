@@ -454,5 +454,11 @@
   "download": "تنزيل",
   "modelInstalled": "منزّلة · {size}",
   "modelAvailable": "تنزيل {size}",
-  "downloadFailed": "فشل التنزيل: {error}"
+  "downloadFailed": "فشل التنزيل: {error}",
+  "reviewCaptures": "مراجعة الصفحات",
+  "reviewCapturesHint": "هذه الصفحات لم تُحفظ بعد. اسحب لإعادة الترتيب، أو احذف ما لا تريده.",
+  "discardScanTitle": "تجاهل هذا المسح؟",
+  "discardScanBody": "{count, plural, =1{سيتم حذف صفحة واحدة غير محفوظة.} =2{سيتم حذف صفحتين غير محفوظتين.} few{سيتم حذف {count} صفحات غير محفوظة.} other{سيتم حذف {count} صفحة غير محفوظة.}}",
+  "keepScanning": "متابعة المسح",
+  "scanSaveFailed": "تعذّر حفظ المسح: {error}. صفحاتك محفوظة، ويمكنك المحاولة مرة أخرى."
 }

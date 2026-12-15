@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.1 (build 6) — 2026-12-15 · Scanner reliability
+### Added
+- Tap the capture thumbnail to review unsaved pages: reorder, delete, zoom.
+- Confirmation before leaving a scan with unsaved pages (X or back).
+- Cleanup of orphaned page files (not referenced by any page, version, imported PDF or unsaved scan, and older than 24 hours).
+### Fixed
+- A failed save is no longer swallowed: the reason is shown on Home with a Resume button, and the scan draft is kept until the document is created (a resumed scan no longer deletes its draft on open).
+### Changed
+- Camera resolution preset `max` → `veryHigh`; saved page renders are capped at 3000 px on the longest side. Originals are still kept untouched.
+- Page render decodes the original once and makes the thumbnail from that render; edge detection shrinks before rotating.
+
 ## 1.3.0 (build 5) — 2026-12-15 · OCR languages, cloud fixes, smaller ARM64 APK
 ### Added
 - **OCR languages** screen: Arabic and English stay bundled; French, German, Spanish, Italian, Portuguese, Turkish, Persian, Urdu, Russian and Hindi models download on demand with progress, cancel and SHA-256 verification.

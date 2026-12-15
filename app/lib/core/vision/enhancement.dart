@@ -166,11 +166,17 @@ abstract final class EnhancementEngine {
   }
 
   /// Full render: rotate, crop/dewarp, filter, adjust.
-  static img.Image render(img.Image original, EditRecipe r) {
+  ///
+  /// With [maxSide] the page is produced at most that large: the dewarp
+  /// samples the original directly into the capped size, so no full-size
+  /// intermediate copy is made.
+  static img.Image render(img.Image original, EditRecipe r, {int? maxSide}) {
     var work = original;
     if (r.crop != Quad.full) {
       final q = r.crop.scale(original.width.toDouble(), original.height.toDouble());
-      work = ImageOps.warpPerspective(original, q);
+      work = ImageOps.warpPerspective(original, q, maxSide: maxSide);
+    } else if (maxSide != null && (original.width > maxSide || original.height > maxSide)) {
+      work = fitWithin(original, maxSide);
     }
     work = ImageOps.rotate(work, r.quarterTurns);
     work = applyFilter(work, r.filter);
@@ -194,14 +200,54 @@ class RenderRequest {
   final Map<String, dynamic> recipeJson;
   final int jpegQuality;
 
-  /// Only for previews/thumbnails. Exports always render at full resolution.
+  /// Longest side of the output. Previews pass a small value; page saves
+  /// default to [kPageMaxSide].
   final int? maxSide;
 }
 
+/// Longest side of a saved page render, in pixels. The untouched original is
+/// always kept, so a later re-render can still use the full capture.
+const kPageMaxSide = 3000;
+
+/// Longest side of a library thumbnail, in pixels.
+const kThumbMaxSide = 360;
+
+/// Scales [im] down so its longest side is [maxSide] (bakes EXIF orientation).
+img.Image fitWithin(img.Image im, int maxSide) => im.width >= im.height
+    ? img.copyResize(im, width: maxSide, interpolation: img.Interpolation.average)
+    : img.copyResize(im, height: maxSide, interpolation: img.Interpolation.average);
+
+/// Decodes and applies EXIF orientation, copying pixels only when the image
+/// is actually rotated.
+img.Image decodeOriented(Uint8List bytes) {
+  final im = img.decodeImage(bytes);
+  if (im == null) throw const FormatException('Unsupported image');
+  final ifd = im.exif.imageIfd;
+  return ifd.hasOrientation && ifd.orientation != 1 ? img.bakeOrientation(im) : im;
+}
+
+/// A page render and its thumbnail, made from one decode of the original.
+class PageRender {
+  const PageRender(this.full, this.thumb, this.width, this.height);
+  final Uint8List full;
+  final Uint8List thumb;
+  final int width;
+  final int height;
+}
+
+/// Isolate entry point for saving a page: one decode, one capped render, and
+/// the thumbnail is scaled from that render instead of rendering again.
+PageRender renderPageInIsolate(RenderRequest req) {
+  final out = EnhancementEngine.render(
+      decodeOriented(req.originalBytes), EditRecipe.fromJson(req.recipeJson),
+      maxSide: req.maxSide ?? kPageMaxSide);
+  final full = img.encodeJpg(out, quality: req.jpegQuality);
+  final thumb = img.encodeJpg(fitWithin(out, kThumbMaxSide), quality: 75);
+  return PageRender(full, thumb, out.width, out.height);
+}
+
 Uint8List renderInIsolate(RenderRequest req) {
-  var original = img.decodeImage(req.originalBytes);
-  if (original == null) throw const FormatException('Unsupported image');
-  original = img.bakeOrientation(original);
+  var original = decodeOriented(req.originalBytes);
   if (req.maxSide != null && (original.width > req.maxSide! || original.height > req.maxSide!)) {
     original = original.width >= original.height
         ? img.copyResize(original, width: req.maxSide)
