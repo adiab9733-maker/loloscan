@@ -33,7 +33,7 @@ class ToolDef {
   final IconData icon;
   final bool offline;
 
-  /// False for tools scheduled in a later phase (see docs/ROADMAP.md). They
+  /// False for tools scheduled in a later phase (see docs/FEATURES.md). They
   /// stay visible so the catalogue is complete, but say so honestly.
   final bool available;
 }
@@ -157,7 +157,7 @@ Future<void> openTool(BuildContext context, WidgetRef ref, ToolId id) async {
   const kit = PdfToolkit();
   final def = allTools.firstWhere((d) => d.id == id);
   if (!def.available) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${toolLabel(t, id)}: planned for the next phase (docs/ROADMAP.md)')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${toolLabel(t, id)}: planned for the next phase (docs/FEATURES.md)')));
     return;
   }
   switch (id) {

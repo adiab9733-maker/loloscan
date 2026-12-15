@@ -10,7 +10,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appName => 'ورقة';
+  String get appName => 'لولو سكان';
 
   @override
   String get navHome => 'الرئيسية';
@@ -468,4 +468,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get featureNeedsCloud =>
       'هذه الميزة تستخدم خدمة عبر الإنترنت. لن يُرسل مستندك إلا بعد موافقتك.';
+
+  @override
+  String get storeName => 'لولو سكان – ماسح ذكي و PDF';
+
+  @override
+  String get tagline => 'امسح بذكاء، وعِش بلا أوراق.';
+
+  @override
+  String get shareMessage => 'تمت المشاركة عبر لولو سكان';
+
+  @override
+  String get aboutBody => 'لولو سكان يمسح مستنداتك ويقرؤها ويحميها على جهازك.';
 }

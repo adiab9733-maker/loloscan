@@ -1,0 +1,18 @@
+<!-- LoloScan sign-in email (Supabase Auth → Email Templates → Magic Link).
+     Subject: Your LoloScan sign-in link · رابط الدخول إلى لولو سكان -->
+<div style="background:#F5F9F8;padding:32px 0;font-family:Manrope,Cairo,Segoe UI,Arial,sans-serif">
+  <table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#FFFFFF;border-radius:20px;overflow:hidden">
+    <tr><td style="background:#102D2B;padding:28px;text-align:center">
+      <span style="font-size:28px;font-weight:800;color:#FFFFFF">Lolo</span><span style="font-size:28px;font-weight:800;color:#56E4C1">Scan</span>
+      <div style="color:#9CC9C0;font-size:13px;margin-top:6px">Scan Smart. Live Paperless.</div>
+    </td></tr>
+    <tr><td style="padding:28px;color:#102D2B;font-size:15px;line-height:1.6">
+      <p>Tap the button to sign in to LoloScan. The link works once and expires soon.</p>
+      <p dir="rtl" style="text-align:right">اضغط الزر لتسجيل الدخول إلى لولو سكان. الرابط صالح لمرة واحدة وينتهي قريبًا.</p>
+      <p style="text-align:center;margin:28px 0">
+        <a href="{{ .ConfirmationURL }}" style="background:#0D9488;color:#FFFFFF;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:700">Sign in · تسجيل الدخول</a>
+      </p>
+      <p style="color:#4A6B67;font-size:12px">If you didn't ask for this, ignore this email. · إذا لم تطلب ذلك فتجاهل هذه الرسالة.</p>
+    </td></tr>
+  </table>
+</div>

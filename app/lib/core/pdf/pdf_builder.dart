@@ -33,8 +33,8 @@ class PdfBuilder {
       author: o.author,
       subject: o.subject,
       keywords: o.keywords,
-      creator: 'Waraqa',
-      producer: 'Waraqa PDF engine',
+      creator: 'LoloScan',
+      producer: 'LoloScan PDF engine',
       compress: true,
     );
     final PdfFont layerFont =
@@ -131,7 +131,7 @@ class PdfBuilder {
     String? watermark,
     String? userPassword,
   }) async {
-    final doc = pw.Document(creator: 'Waraqa', title: 'ID card copy');
+    final doc = pw.Document(creator: 'LoloScan', title: 'ID card copy');
     pw.Widget card(Uint8List b) => pw.Container(
           width: idCardWidthMm * PdfPageFormat.mm,
           height: idCardHeightMm * PdfPageFormat.mm,

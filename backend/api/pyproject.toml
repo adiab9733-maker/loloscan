@@ -1,7 +1,7 @@
 [project]
-name = "waraqa-api"
+name = "loloscan-api"
 version = "1.0.0"
-description = "Waraqa processing service: lossless PDF ops, server OCR, Office conversion, AI document Q&A."
+description = "LoloScan processing service: lossless PDF ops, server OCR, Office conversion, AI document Q&A."
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.120",

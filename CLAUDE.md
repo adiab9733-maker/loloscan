@@ -1,4 +1,4 @@
-# CLAUDE.md
+# CLAUDE.md — LoloScan
 
 Guidance for Claude (and other coding agents) working in this repository.
 Read AGENTS.md too; it holds the shared rules.
@@ -14,6 +14,14 @@ Read AGENTS.md too; it holds the shared rules.
 - Strings: `app/lib/l10n/app_en.arb` + `app_ar.arb` — always add both.
 - Schema: `backend/supabase/migrations` (new file per change, never edit an applied one).
 
+## Brand (official, do not change without the owner)
+- Name: **LoloScan** (exact capitalisation) · Arabic: **لولو سكان** · store name: LoloScan – AI Scanner & PDF
+- Tagline: Scan Smart. Live Paperless. · امسح بذكاء، وعِش بلا أوراق.
+- IDs: `com.loloscan.app` (Android applicationId, iOS bundle id). Dart package: `loloscan`.
+- Colours and fonts only via `app/lib/core/theme/brand.dart`. Icons/logos: edit
+  `tools/brand/generate.py` and re-run it; never hand-edit generated PNGs.
+- Dart-defines and env vars use the `LOLOSCAN_` prefix.
+
 ## Rules that matter here
 - Flutter 3.50+: import `package:material_ui/material_ui.dart`, not `flutter/material.dart`.
 - Never re-encode or overwrite `originals/`; edits go into `EditRecipe`.
@@ -23,4 +31,4 @@ Read AGENTS.md too; it holds the shared rules.
 - Filters must not synthesise content; restoration features flag uncertain areas.
 - `pdf` is pinned `<3.14` because `pdf_aes256_encryption.dart` imports `src/` types;
   re-run `test/pdf/encryption_test.dart` and decrypt with pikepdf when bumping.
-- Update docs/ROADMAP.md status in the same change as a feature.
+- Update docs/FEATURES.md, PROGRESS.md and CHANGELOG.md in the same change as a feature.

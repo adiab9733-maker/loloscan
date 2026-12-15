@@ -32,7 +32,7 @@ class CloudUnavailable implements Exception {
   String toString() => message;
 }
 
-/// Client for the Waraqa processing API. Never holds provider API keys: the
+/// Client for the LoloScan processing API. Never holds provider API keys: the
 /// app authenticates with the user's Supabase session and the server calls
 /// the model. Only OCR text is sent, never images, and only after consent.
 class CloudApi {
@@ -40,7 +40,7 @@ class CloudApi {
   final Ref _ref;
 
   Future<Map<String, String>> _headers() async {
-    if (!AppConfig.apiConfigured) throw const CloudUnavailable('Processing API is not configured (WARAQA_API_URL).');
+    if (!AppConfig.apiConfigured) throw const CloudUnavailable('Processing API is not configured (LOLOSCAN_API_URL).');
     final session = AppConfig.cloudConfigured ? Supabase.instance.client.auth.currentSession : null;
     if (session == null) throw const CloudUnavailable('Sign in to use online features.');
     return {'Authorization': 'Bearer ${session.accessToken}'};

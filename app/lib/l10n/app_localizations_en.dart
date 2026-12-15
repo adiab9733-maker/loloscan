@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Waraqa';
+  String get appName => 'LoloScan';
 
   @override
   String get navHome => 'Home';
@@ -465,4 +465,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get featureNeedsCloud =>
       'This feature uses an online service. Your document is only sent after you agree.';
+
+  @override
+  String get storeName => 'LoloScan – AI Scanner & PDF';
+
+  @override
+  String get tagline => 'Scan Smart. Live Paperless.';
+
+  @override
+  String get shareMessage => 'Shared with LoloScan';
+
+  @override
+  String get aboutBody =>
+      'LoloScan scans, reads and protects your documents on your device.';
 }

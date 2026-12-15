@@ -8,7 +8,7 @@ from .auth import User, current_user
 from .config import Settings, get_settings
 
 # In-process sliding window. Run one worker per container, or swap for Redis
-# when scaling horizontally (docs/ARCHITECTURE.md).
+# when scaling horizontally (ARCHITECTURE.md).
 _hits: dict[str, deque[float]] = defaultdict(deque)
 _lock = Lock()
 

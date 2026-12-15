@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:waraqa/core/ocr/ocr_models.dart';
-import 'package:waraqa/features/documents/data/document_repository.dart';
-import 'package:waraqa/features/documents/data/library_database.dart';
-import 'package:waraqa/features/documents/domain/models.dart';
+import 'package:loloscan/core/ocr/ocr_models.dart';
+import 'package:loloscan/features/documents/data/document_repository.dart';
+import 'package:loloscan/features/documents/data/library_database.dart';
+import 'package:loloscan/features/documents/domain/models.dart';
 
 void main() {
   late LibraryDatabase db;

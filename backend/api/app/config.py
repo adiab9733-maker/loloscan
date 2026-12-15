@@ -6,7 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """All configuration comes from the environment; nothing secret in code."""
 
-    model_config = SettingsConfigDict(env_prefix="WARAQA_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="LOLOSCAN_", env_file=".env", extra="ignore")
 
     supabase_url: str = ""
     # Supabase signs user JWTs with asymmetric keys published at this JWKS URL.

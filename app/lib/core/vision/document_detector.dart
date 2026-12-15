@@ -44,7 +44,7 @@ class QualityThresholds {
 /// connected component (flood fill) -> extreme-point corner fit -> validate.
 /// Paper is assumed to be brighter than its surroundings, which holds for the
 /// vast majority of scans. An OpenCV contour backend (opencv_dart) can be
-/// swapped in behind [DocumentDetector] for harder scenes; see docs/ROADMAP.md.
+/// swapped in behind [DocumentDetector] for harder scenes; see docs/FEATURES.md.
 class DocumentDetector {
   const DocumentDetector({this.workingSize = 256});
 

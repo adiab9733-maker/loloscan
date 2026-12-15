@@ -1,4 +1,4 @@
--- Waraqa cloud schema. Every table has Row Level Security; the service role
+-- LoloScan cloud schema. Every table has Row Level Security; the service role
 -- is used only by trusted server code (billing webhook, admin functions).
 -- Administrators get NO policy that reads document contents or storage.
 

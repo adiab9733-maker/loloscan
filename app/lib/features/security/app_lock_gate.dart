@@ -26,7 +26,7 @@ class AppLockFacade {
 
 /// Native window flags (Android FLAG_SECURE). iOS hides content in the app
 /// switcher through the lock overlay instead.
-const _secureChannel = MethodChannel('app.waraqa/secure');
+const _secureChannel = MethodChannel('com.loloscan.app/secure');
 
 Future<void> setScreenshotProtection(bool on) async {
   try {

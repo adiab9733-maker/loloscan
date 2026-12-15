@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:waraqa/core/ocr/hocr_parser.dart';
+import 'package:loloscan/core/ocr/hocr_parser.dart';
 
 const sample = '''
 <div class='ocr_page' id='page_1' title='image "x.png"; bbox 0 0 1000 2000; ppageno 0'>

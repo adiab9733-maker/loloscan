@@ -1,4 +1,4 @@
-# Feature status and roadmap
+# LoloScan feature status
 
 This file is the honest map from the master specification to the code.
 **Built** = implemented and covered by tests or manual flow in this repo.
@@ -123,7 +123,7 @@ Tiles that need a server are labelled "Needs internet" in the UI.
 
 | Feature | Status |
 |---|---|
-| Plans, feature gates, `personal` edition unlocking all on-device features | Built — `entitlements.dart`, `--dart-define=WARAQA_EDITION=personal` |
+| Plans, feature gates, `personal` edition unlocking all on-device features | Built — `entitlements.dart`, `--dart-define=LOLOSCAN_EDITION=personal` |
 | Play Billing / StoreKit, restore, server receipt verification webhook | Planned (P2) |
 
 ## 23–24. Admin dashboard, desktop/web — Planned (P3)

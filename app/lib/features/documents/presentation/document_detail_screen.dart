@@ -39,7 +39,7 @@ class DocumentDetailScreen extends ConsumerWidget {
         final bytes = await File(path).readAsBytes();
         await Printing.layoutPdf(onLayout: (_) async => bytes, name: doc.title);
       } else {
-        await SharePlus.instance.share(ShareParams(files: [XFile(path)], subject: doc.title));
+        await SharePlus.instance.share(ShareParams(files: [XFile(path)], subject: doc.title, text: t.shareMessage));
       }
     }
 

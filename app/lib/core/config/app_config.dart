@@ -6,11 +6,11 @@ abstract final class AppConfig {
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
   /// FastAPI processing service (OCR fallback, Office conversion, AI).
-  static const apiBaseUrl = String.fromEnvironment('WARAQA_API_URL');
+  static const apiBaseUrl = String.fromEnvironment('LOLOSCAN_API_URL');
 
   /// free | premium | pro | personal. `personal` unlocks every on-device
   /// feature without billing, for a private self-built copy.
-  static const edition = String.fromEnvironment('WARAQA_EDITION', defaultValue: 'free');
+  static const edition = String.fromEnvironment('LOLOSCAN_EDITION', defaultValue: 'free');
 
   static bool get cloudConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
   static bool get apiConfigured => apiBaseUrl.isNotEmpty;

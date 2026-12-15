@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In en, this message translates to:
-  /// **'Waraqa'**
+  /// **'LoloScan'**
   String get appName;
 
   /// No description provided for @navHome.
@@ -976,6 +976,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This feature uses an online service. Your document is only sent after you agree.'**
   String get featureNeedsCloud;
+
+  /// No description provided for @storeName.
+  ///
+  /// In en, this message translates to:
+  /// **'LoloScan – AI Scanner & PDF'**
+  String get storeName;
+
+  /// No description provided for @tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Smart. Live Paperless.'**
+  String get tagline;
+
+  /// No description provided for @shareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared with LoloScan'**
+  String get shareMessage;
+
+  /// No description provided for @aboutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LoloScan scans, reads and protects your documents on your device.'**
+  String get aboutBody;
 }
 
 class _AppLocalizationsDelegate

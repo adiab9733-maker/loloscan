@@ -1,8 +1,8 @@
-name: waraqa
-description: "Waraqa: offline-first document scanner, OCR and PDF suite."
+name: loloscan
+description: "LoloScan: offline-first document scanner, OCR and PDF suite."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ^3.14.3
@@ -62,8 +62,21 @@ flutter:
     - assets/tessdata/
     - assets/tessdata_config.json
   fonts:
-    - family: NotoSansArabic
+    - family: Manrope
       fonts:
-        - asset: assets/fonts/NotoSansArabic-Regular.ttf
-        - asset: assets/fonts/NotoSansArabic-Bold.ttf
+        - asset: assets/fonts/Manrope-400.ttf
+        - asset: assets/fonts/Manrope-600.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-700.ttf
           weight: 700
+        - asset: assets/fonts/Manrope-800.ttf
+          weight: 800
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-400.ttf
+        - asset: assets/fonts/Cairo-600.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo-700.ttf
+          weight: 700
+        - asset: assets/fonts/Cairo-800.ttf
+          weight: 800

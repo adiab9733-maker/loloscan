@@ -1,4 +1,4 @@
-package app.waraqa.waraqa
+package com.loloscan.app
 
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
@@ -9,7 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.waraqa/secure")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.loloscan.app/secure")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     // Optional screenshot / screen-recording protection.

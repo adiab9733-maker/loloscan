@@ -6,11 +6,15 @@ import 'package:material_ui/material_ui.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/security/app_lock_gate.dart';
+import 'features/splash/splash_overlay.dart';
 import 'features/settings/settings_controller.dart';
 import 'l10n/app_localizations.dart';
 
-class WaraqaApp extends ConsumerWidget {
-  const WaraqaApp({super.key});
+class LoloScanApp extends ConsumerWidget {
+  const LoloScanApp({super.key, this.showSplash = true});
+
+  /// Animated brand splash on cold start (tests may turn it off).
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +41,10 @@ class WaraqaApp extends ConsumerWidget {
         AppThemeMode.light => ThemeMode.light,
         AppThemeMode.dark || AppThemeMode.amoled => ThemeMode.dark,
       },
-      builder: (context, child) => AppLockGate(child: child ?? const SizedBox()),
+      builder: (context, child) => SplashOverlay(
+        enabled: showSplash,
+        child: AppLockGate(child: child ?? const SizedBox()),
+      ),
     );
   }
 }

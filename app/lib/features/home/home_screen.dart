@@ -11,6 +11,7 @@ import '../../shared/widgets/common.dart';
 import '../documents/domain/models.dart';
 import '../documents/presentation/library_providers.dart';
 import '../scanner/application/scan_service.dart';
+import '../splash/brand_mark.dart';
 import '../tools/tools_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -103,7 +104,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       body: CustomScrollView(slivers: [
         SliverAppBar.large(
-          title: Text(t.appName, style: const TextStyle(fontWeight: FontWeight.w700)),
+          title: Localizations.localeOf(context).languageCode == 'ar'
+              ? Text(t.appName, style: const TextStyle(fontWeight: FontWeight.w800))
+              : BrandWordmark(size: 30, onDark: Theme.of(context).brightness == Brightness.dark),
           actions: [
             IconButton(icon: const Icon(Icons.qr_code_scanner), onPressed: () => context.push(Routes.qr)),
             IconButton(icon: const Icon(Icons.search), onPressed: () => context.go(Routes.documents)),

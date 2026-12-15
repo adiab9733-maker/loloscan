@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import '../billing/entitlements.dart';
 import '../security/app_lock_gate.dart';
+import '../splash/brand_mark.dart';
 import 'settings_controller.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -112,8 +113,16 @@ class SettingsScreen extends ConsumerWidget {
         AboutListTile(
           icon: const Icon(Icons.info_outline),
           applicationName: t.appName,
-          applicationVersion: '1.0.0',
-          aboutBoxChildren: const [Text('Fonts: Noto Sans Arabic (OFL). OCR: Tesseract (Apache-2.0). PDF: PDFium (BSD), dart_pdf (Apache-2.0).')],
+          applicationVersion: '1.1.0',
+          applicationIcon: SizedBox.square(dimension: 56, child: CustomPaint(painter: BrandMarkPainter())),
+          applicationLegalese: t.tagline,
+          aboutBoxChildren: [
+            const SizedBox(height: 12),
+            Text(t.aboutBody),
+            const SizedBox(height: 12),
+            const Text('Fonts: Manrope, Cairo, Noto Sans Arabic (SIL OFL). OCR: Tesseract (Apache-2.0). '
+                'PDF: PDFium (BSD), dart_pdf (Apache-2.0).'),
+          ],
         ),
       ]),
     );
@@ -131,7 +140,7 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (ok == true && email.text.contains('@')) {
       // Passwordless magic link; Google/Apple use signInWithOAuth / native.
-      await Supabase.instance.client.auth.signInWithOtp(email: email.text.trim(), emailRedirectTo: 'app.waraqa://login-callback');
+      await Supabase.instance.client.auth.signInWithOtp(email: email.text.trim(), emailRedirectTo: 'com.loloscan.app://login-callback');
     }
   }
 }

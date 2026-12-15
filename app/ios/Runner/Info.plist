@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Waraqa uses the camera to scan documents and QR codes.</string>
+	<string>LoloScan uses the camera to scan documents and QR codes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Waraqa imports photos you choose to turn them into documents.</string>
+	<string>LoloScan imports photos you choose to turn them into documents.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Waraqa uses Face ID to unlock the app and locked folders.</string>
+	<string>LoloScan uses Face ID to unlock the app and locked folders.</string>
 	<key>CFBundleAllowMixedLocalizations</key>
 	<true/>
 	<key>CFBundleLocalizations</key>
@@ -20,7 +20,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Waraqa</string>
+	<string>LoloScan</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -28,7 +28,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>waraqa</string>
+	<string>LoloScan</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

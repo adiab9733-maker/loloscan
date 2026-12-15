@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "Waraqa",
+  "appName": "LoloScan",
   "navHome": "Home",
   "navDocuments": "Documents",
   "navScan": "Scan",
@@ -173,5 +173,9 @@
   "discard": "Discard",
   "resume": "Resume",
   "pdfPasswordRequired": "This PDF is password protected",
-  "featureNeedsCloud": "This feature uses an online service. Your document is only sent after you agree."
+  "featureNeedsCloud": "This feature uses an online service. Your document is only sent after you agree.",
+  "storeName": "LoloScan – AI Scanner & PDF",
+  "tagline": "Scan Smart. Live Paperless.",
+  "shareMessage": "Shared with LoloScan",
+  "aboutBody": "LoloScan scans, reads and protects your documents on your device."
 }

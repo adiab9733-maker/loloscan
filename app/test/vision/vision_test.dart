@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
-import 'package:waraqa/core/vision/document_detector.dart';
-import 'package:waraqa/core/vision/enhancement.dart';
-import 'package:waraqa/core/vision/geometry.dart';
-import 'package:waraqa/core/vision/image_ops.dart';
+import 'package:loloscan/core/vision/document_detector.dart';
+import 'package:loloscan/core/vision/enhancement.dart';
+import 'package:loloscan/core/vision/geometry.dart';
+import 'package:loloscan/core/vision/image_ops.dart';
 
 /// Dark desk with a bright, slightly rotated sheet of paper and "text".
 img.Image syntheticScan({int w = 640, int h = 480}) {

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<clipPath id="doc"><path d="M368 262 H602 L692 352 V726 a36 36 0 0 1 -36 36 H368 a36 36 0 0 1 -36 -36 V298 a36 36 0 0 1 36 -36 Z"/></clipPath>
+<g clip-path="url(#doc)"><rect x="332" y="262" width="360" height="300" fill="#FFFFFF"/><rect x="332" y="562" width="360" height="200" fill="#E3FAF3"/></g>
+<path d="M602 262 V322 a30 30 0 0 0 30 30 H692 Z" fill="#C9EDE3"/>
+<rect x="367" y="372" width="34" height="96" rx="17" fill="#102D2B"/>
+<circle cx="461" cy="436" r="32" fill="none" stroke="#102D2B" stroke-width="26"/>
+<rect x="519" y="372" width="34" height="96" rx="17" fill="#102D2B"/>
+<circle cx="613" cy="436" r="32" fill="none" stroke="#102D2B" stroke-width="26"/>
+<rect x="380" y="612" width="236" height="24" rx="12" fill="#102D2B" opacity="0.35"/>
+<rect x="380" y="672" width="170" height="24" rx="12" fill="#102D2B" opacity="0.35"/>
+<linearGradient id="beam" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#56E4C1" stop-opacity="0"/><stop offset="0.5" stop-color="#56E4C1"/><stop offset="1" stop-color="#56E4C1" stop-opacity="0"/></linearGradient>
+<rect x="286" y="530" width="452" height="64" rx="32" fill="url(#beam)" opacity="0.25"/>
+<rect x="286" y="553" width="452" height="18" rx="9" fill="url(#beam)"/>
+<path d="M262 322 V242 a50 50 0 0 1 50 -50 H392" fill="none" stroke="#56E4C1" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M632 192 H712 a50 50 0 0 1 50 50 V322" fill="none" stroke="#56E4C1" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M762 702 V782 a50 50 0 0 1 -50 50 H632" fill="none" stroke="#56E4C1" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M392 832 H312 a50 50 0 0 1 -50 -50 V702" fill="none" stroke="#56E4C1" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

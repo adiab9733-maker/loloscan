@@ -1,4 +1,4 @@
-# OCR languages
+# OCR languages — LoloScan
 
 Bundled: `ara`, `eng` (tessdata_fast, Apache-2.0) in `app/assets/tessdata/`.
 

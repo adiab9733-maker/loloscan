@@ -1,7 +1,7 @@
-# Architecture
+# LoloScan architecture
 
 ```
-waraqa/
+loloscan/
 ├── app/                      Flutter app (Android + iOS; desktop/web-ready core)
 │   ├── lib/core/             Pure Dart, no Flutter UI: reusable on every platform
 │   │   ├── vision/           geometry, detector, image ops, filters, edit recipes
@@ -21,6 +21,11 @@ waraqa/
 ```
 
 ## Key decisions
+
+**Brand layer.** `core/theme/brand.dart` holds names, colours and fonts;
+`features/splash/` draws the animated splash with the same vector geometry as
+the icon generator. The splash overlays the app instead of gating it, so
+startup is never delayed.
 
 **Offline first.** Everything a user does with their own documents runs on
 the device. The server is optional and only adds what phones can't do well:
