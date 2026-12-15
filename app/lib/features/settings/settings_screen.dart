@@ -53,6 +53,7 @@ class SettingsScreen extends ConsumerWidget {
         _Nav(Icons.backup_outlined, t.backupRestore, t.backupRestoreSubtitle, Routes.backup),
         _Nav(Icons.sync, t.syncCenter, t.syncCenterSubtitle, Routes.sync),
         _Nav(Icons.pie_chart_outline, t.storageManager, t.storageManagerSubtitle, Routes.storage),
+        _Nav(Icons.translate, t.ocrLanguages, t.ocrLanguagesSubtitle, Routes.ocrLanguages),
         _Header(t.appearance),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

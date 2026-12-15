@@ -1584,4 +1584,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get csCloud2Body =>
       'Connect the same account in LoloScan, open the folder and choose Import.';
+
+  @override
+  String get ocrLanguages => 'OCR languages';
+
+  @override
+  String get ocrLanguagesBody =>
+      'Arabic and English work offline out of the box. Other languages are downloaded only when you choose them, checked for integrity, and then work offline too.';
+
+  @override
+  String get ocrLanguagesSubtitle =>
+      'Choose and download recognition languages';
+
+  @override
+  String get downloadedModels => 'Downloaded models';
+
+  @override
+  String get modelBundled => 'Included · works offline';
+
+  @override
+  String get modelIntegrityFailed =>
+      'The download was damaged and has been discarded. Try again.';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String modelInstalled(String size) {
+    return 'Downloaded · $size';
+  }
+
+  @override
+  String modelAvailable(String size) {
+    return 'Download $size';
+  }
+
+  @override
+  String downloadFailed(String error) {
+    return 'Download failed: $error';
+  }
 }

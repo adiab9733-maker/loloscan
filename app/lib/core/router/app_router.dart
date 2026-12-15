@@ -14,6 +14,7 @@ import '../../features/migration/presentation/migration_center_screen.dart';
 import '../../features/migration/presentation/migration_job_screen.dart';
 import '../../features/migration/presentation/migration_wizard_screen.dart';
 import '../../core/migration/import_plan.dart';
+import '../../features/ocr/ocr_languages_screen.dart';
 import '../../features/qr/qr_screen.dart';
 import '../../features/scanner/domain/scan_mode.dart';
 import '../../features/scanner/presentation/page_editor_screen.dart';
@@ -47,6 +48,7 @@ abstract final class Routes {
   static const storage = '/storage';
   static const account = '/account';
   static const privacy = '/privacy';
+  static const ocrLanguages = '/ocr-languages';
 }
 
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -102,6 +104,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.sync, builder: (_, _) => const SyncCenterScreen()),
       GoRoute(path: Routes.storage, builder: (_, _) => const StorageManagerScreen()),
       GoRoute(path: Routes.account, builder: (_, _) => const AccountScreen()),
+      GoRoute(path: Routes.ocrLanguages, builder: (_, _) => const OcrLanguagesScreen()),
       GoRoute(path: Routes.privacy, builder: (_, _) => const PrivacySecurityScreen()),
       GoRoute(
         path: '/doc/:id',

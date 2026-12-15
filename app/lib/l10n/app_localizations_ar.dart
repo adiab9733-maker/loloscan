@@ -1595,4 +1595,41 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get csCloud2Body =>
       'اربط الحساب نفسه في لولو سكان، وافتح المجلد واختر استيراد.';
+
+  @override
+  String get ocrLanguages => 'لغات التعرّف على النص';
+
+  @override
+  String get ocrLanguagesBody =>
+      'العربية والإنجليزية تعملان دون اتصال مباشرة. تُنزَّل اللغات الأخرى فقط عند اختيارها، ويُتحقق من سلامتها، ثم تعمل دون اتصال أيضاً.';
+
+  @override
+  String get ocrLanguagesSubtitle => 'اختر لغات التعرّف ونزّلها';
+
+  @override
+  String get downloadedModels => 'النماذج المنزّلة';
+
+  @override
+  String get modelBundled => 'مضمّنة · تعمل دون اتصال';
+
+  @override
+  String get modelIntegrityFailed => 'تلف التنزيل وتم حذفه. حاول مرة أخرى.';
+
+  @override
+  String get download => 'تنزيل';
+
+  @override
+  String modelInstalled(String size) {
+    return 'منزّلة · $size';
+  }
+
+  @override
+  String modelAvailable(String size) {
+    return 'تنزيل $size';
+  }
+
+  @override
+  String downloadFailed(String error) {
+    return 'فشل التنزيل: $error';
+  }
 }

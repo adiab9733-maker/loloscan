@@ -28,6 +28,10 @@ android {
     packaging {
         jniLibs {
             excludes += listOf("lib/x86_64/**", "lib/x86/**")
+            // Store native libraries compressed in the APK (download size
+            // roughly halves). Android extracts them once at install time.
+            // Play Store builds from the AAB choose their own packaging.
+            useLegacyPackaging = true
         }
     }
 
@@ -69,6 +73,11 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            // Keep native symbol tables for crash reports (shipped as a
+            // separate file inside the AAB, not in the installed app).
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
             signingConfig = signingConfigs.findByName("release")
                 ?: signingConfigs.getByName("debug")
             proguardFiles(
@@ -89,6 +98,15 @@ flutter {
     source = "../.."
 }
 
+// ML Kit text recognition through Google Play services ("thin" variant):
+// same API and model, but the model is downloaded and shared by Play
+// services instead of being bundled (~12 MB per ABI). Offline English OCR
+// stays available from first launch through the bundled Tesseract model.
+configurations.all {
+    exclude(group = "com.google.mlkit", module = "text-recognition")
+}
+
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
 }

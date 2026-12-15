@@ -10,6 +10,7 @@ import '../../../core/providers.dart';
 import '../../../core/router/app_router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
+import '../../ocr/ocr_model_manager.dart';
 import '../../ocr/ocr_service.dart';
 import '../../scanner/application/scan_service.dart';
 import '../../scanner/domain/scan_mode.dart';
@@ -45,9 +46,10 @@ class DocumentDetailScreen extends ConsumerWidget {
 
     Future<void> ocrAll() async {
       final ocr = ref.read(ocrServiceProvider);
+      final langs = ref.read(ocrLanguagesProvider);
       await runWithProgress(context, t.processing, () async {
         for (final p in pages) {
-          final r = await ocr.recognize(p.renderedPath ?? p.originalPath);
+          final r = await ocr.recognize(p.renderedPath ?? p.originalPath, languages: langs);
           repo.saveOcr(p.id, r);
         }
       });

@@ -848,5 +848,36 @@
   "csCloud1Title": "Send PDFs to your cloud from CamScanner",
   "csCloud1Body": "Share or upload the documents to Google Drive, OneDrive or Dropbox.",
   "csCloud2Title": "Import from Cloud Storage",
-  "csCloud2Body": "Connect the same account in LoloScan, open the folder and choose Import."
+  "csCloud2Body": "Connect the same account in LoloScan, open the folder and choose Import.",
+  "ocrLanguages": "OCR languages",
+  "ocrLanguagesBody": "Arabic and English work offline out of the box. Other languages are downloaded only when you choose them, checked for integrity, and then work offline too.",
+  "ocrLanguagesSubtitle": "Choose and download recognition languages",
+  "downloadedModels": "Downloaded models",
+  "modelBundled": "Included · works offline",
+  "modelIntegrityFailed": "The download was damaged and has been discarded. Try again.",
+  "download": "Download",
+  "modelInstalled": "Downloaded · {size}",
+  "@modelInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelAvailable": "Download {size}",
+  "@modelAvailable": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadFailed": "Download failed: {error}",
+  "@downloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
 }

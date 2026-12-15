@@ -2771,6 +2771,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connect the same account in LoloScan, open the folder and choose Import.'**
   String get csCloud2Body;
+
+  /// No description provided for @ocrLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'OCR languages'**
+  String get ocrLanguages;
+
+  /// No description provided for @ocrLanguagesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Arabic and English work offline out of the box. Other languages are downloaded only when you choose them, checked for integrity, and then work offline too.'**
+  String get ocrLanguagesBody;
+
+  /// No description provided for @ocrLanguagesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose and download recognition languages'**
+  String get ocrLanguagesSubtitle;
+
+  /// No description provided for @downloadedModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded models'**
+  String get downloadedModels;
+
+  /// No description provided for @modelBundled.
+  ///
+  /// In en, this message translates to:
+  /// **'Included · works offline'**
+  String get modelBundled;
+
+  /// No description provided for @modelIntegrityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The download was damaged and has been discarded. Try again.'**
+  String get modelIntegrityFailed;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @modelInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded · {size}'**
+  String modelInstalled(String size);
+
+  /// No description provided for @modelAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Download {size}'**
+  String modelAvailable(String size);
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download failed: {error}'**
+  String downloadFailed(String error);
 }
 
 class _AppLocalizationsDelegate

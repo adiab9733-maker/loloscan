@@ -19,7 +19,25 @@ class SupabaseStore extends CloudStore {
     required TokenSource tokens,
     this.bucket = 'documents',
     http.Client? client,
-  }) : _h = AuthedHttp(tokens, client: client);
+  }) : _h = AuthedHttp(tokens, client: client, authFailure: _jwtRejected);
+
+  // Only token problems; a row-level-security refusal also says 403 but
+  // must surface as an error, not as "sign in again".
+  static bool _jwtRejected(String body) =>
+      RegExp(r'jwt expired|jwt malformed|Invalid Compact JWS|invalid signature|InvalidJWT|exp claim', caseSensitive: false)
+          .hasMatch(body);
+
+  /// Supabase Storage only accepts a limited ASCII set in object keys, so
+  /// names with Arabic (or other) characters are stored as `!u!<base64url>`
+  /// and decoded again when listed. ASCII-safe names are kept as they are.
+  static final _safe = RegExp(r"^[A-Za-z0-9_/!\-.*'() &$@=;:+,?]*$");
+  static String encodeSegment(String s) =>
+      _safe.hasMatch(s) && !s.startsWith('!u!') ? s : '!u!${base64Url.encode(utf8.encode(s)).replaceAll('=', '')}';
+  static String decodeSegment(String s) {
+    if (!s.startsWith('!u!')) return s;
+    final b = s.substring(3);
+    return utf8.decode(base64Url.decode(b.padRight((b.length + 3) ~/ 4 * 4, '=')));
+  }
 
   final String url;
   final String publishableKey;
@@ -30,7 +48,8 @@ class SupabaseStore extends CloudStore {
   @override
   CloudProvider get provider => CloudProvider.supabase;
 
-  String _key(String path) => [userId, ...path.split('/')].where((s) => s.isNotEmpty).join('/');
+  String _key(String path) =>
+      [userId, ...path.split('/').where((s) => s.isNotEmpty).map(encodeSegment)].join('/');
   Uri _obj(String path, [String kind = 'object']) =>
       Uri.parse('$url/storage/v1/$kind/$bucket/${_key(path).split('/').map(Uri.encodeComponent).join('/')}');
   Map<String, String> get _hdr => {'apikey': publishableKey};
@@ -64,7 +83,7 @@ class SupabaseStore extends CloudStore {
         if (m['name'] == '.emptyFolderPlaceholder') continue;
         final meta = m['metadata'] as Map<String, dynamic>?;
         out.add(CloudEntry(
-          path: joinPath(folder, m['name'] as String),
+          path: joinPath(folder, decodeSegment(m['name'] as String)),
           isFolder: m['id'] == null,
           size: meta?['size'] as int?,
           modified: DateTime.tryParse('${m['updated_at'] ?? ''}'),
@@ -92,9 +111,22 @@ class SupabaseStore extends CloudStore {
 
   @override
   Future<void> upload(String path, File file, {Progress? onProgress}) async {
+    // Streamed from disk (no whole-file buffer); re-opened if a token
+    // refresh forces a second attempt.
     final total = await file.length();
-    await uploadBytes(path, await file.readAsBytes());
-    onProgress?.call(total, total);
+    final res = await _h.send(() {
+      var sent = 0;
+      final req = http.StreamedRequest('POST', _obj(path))
+        ..headers.addAll({..._hdr, 'Content-Type': 'application/octet-stream', 'x-upsert': 'true'})
+        ..contentLength = total;
+      file.openRead().listen((c) {
+        sent += c.length;
+        onProgress?.call(sent, total);
+        req.sink.add(c);
+      }, onDone: req.sink.close, onError: req.sink.addError, cancelOnError: true);
+      return req;
+    });
+    _check(await http.Response.fromStream(res), path);
   }
 
   @override

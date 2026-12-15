@@ -8,10 +8,11 @@ import 'package:image/image.dart' as img;
 
 import '../../core/ocr/hocr_parser.dart';
 import '../../core/ocr/ocr_models.dart';
+import 'ocr_model_manager.dart';
 
 /// Tesseract (Apache-2.0) with bundled `ara` + `eng` fast models. Handles
-/// Arabic, English and mixed pages fully offline. More languages are added by
-/// dropping `<lang>.traineddata` into assets/tessdata (see docs/OCR.md).
+/// Arabic, English and mixed pages fully offline. More languages are
+/// downloaded on demand by [OcrModelManager] (Settings → OCR languages).
 class TesseractEngine implements OcrEngine {
   @override
   String get id => 'tesseract';
@@ -19,11 +20,11 @@ class TesseractEngine implements OcrEngine {
   @override
   Future<List<String>> availableLanguages() async => const ['ar', 'en'];
 
-  static const _codes = {'ar': 'ara', 'en': 'eng', 'fr': 'fra', 'de': 'deu', 'es': 'spa', 'tr': 'tur', 'ur': 'urd', 'fa': 'fas'};
+  static String _code(String lang) => ocrModelFor(lang)?.code ?? lang;
 
   @override
   Future<OcrPageResult> recognize(String imagePath, {List<String> languages = const ['ar', 'en']}) async {
-    final lang = languages.map((l) => _codes[l] ?? l).join('+');
+    final lang = languages.map(_code).join('+');
     final hocr = await FlutterTesseractOcr.extractHocr(imagePath, language: lang, args: {
       'preserve_interword_spaces': '1',
       'psm': '3', // automatic page segmentation: columns, paragraphs.
@@ -33,7 +34,9 @@ class TesseractEngine implements OcrEngine {
 }
 
 /// Google ML Kit on-device recogniser: fast, very accurate for Latin script,
-/// but it has no Arabic model, so it is used for Latin-only pages.
+/// but it has no Arabic model, so it is used for Latin-only pages. Uses the
+/// Play services model; when that is unavailable (no Play services, model not
+/// downloaded yet) [OcrService] falls back to offline Tesseract.
 class MlKitLatinEngine implements OcrEngine {
   @override
   String get id => 'mlkit-latin';
@@ -82,10 +85,19 @@ class OcrService {
   final OcrEngine _arabic;
   final OcrEngine _latin;
 
-  Future<OcrPageResult> recognize(String imagePath, {List<String> languages = const ['ar', 'en']}) {
-    final latinOnly = languages.isNotEmpty && !languages.any((l) => const {'ar', 'fa', 'ur'}.contains(l));
-    return latinOnly ? _latin.recognize(imagePath, languages: languages) : _arabic.recognize(imagePath, languages: languages);
+  Future<OcrPageResult> recognize(String imagePath, {List<String> languages = const ['ar', 'en']}) async {
+    final latinOnly = languages.isNotEmpty && languages.every(_mlKitLatin.contains);
+    if (latinOnly) {
+      try {
+        return await _latin.recognize(imagePath, languages: languages);
+      } catch (_) {
+        // ML Kit unavailable: same page, offline Tesseract instead.
+      }
+    }
+    return _arabic.recognize(imagePath, languages: languages);
   }
+
+  static const _mlKitLatin = {'en', 'fr', 'de', 'es', 'it', 'pt', 'tr', 'id', 'nl'};
 }
 
 final ocrServiceProvider = Provider<OcrService>((ref) => OcrService());

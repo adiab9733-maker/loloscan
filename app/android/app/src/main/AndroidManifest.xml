@@ -60,6 +60,8 @@
                 <data android:scheme="loloscan" android:host="login-callback" />
             </intent-filter>
         </activity>
+        <!-- Ask Play services to fetch the ML Kit OCR model at install time. -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

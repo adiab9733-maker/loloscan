@@ -19,6 +19,7 @@ import '../../core/router/app_router.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shared/widgets/common.dart';
 import '../ai/ai_service.dart';
+import '../ocr/ocr_model_manager.dart';
 import '../ocr/ocr_service.dart';
 import '../scanner/application/scan_service.dart';
 
@@ -255,7 +256,7 @@ Future<void> openTool(BuildContext context, WidgetRef ref, ToolId id) async {
     case ToolId.ocr:
       final picked = await ImagePicker().pickImage(source: ImageSource.gallery, requestFullMetadata: false);
       if (picked == null || !context.mounted) return;
-      final r = await runWithProgress(context, t.processing, () => ref.read(ocrServiceProvider).recognize(picked.path));
+      final r = await runWithProgress(context, t.processing, () => ref.read(ocrServiceProvider).recognize(picked.path, languages: ref.read(ocrLanguagesProvider)));
       if (r == null || !context.mounted) return;
       showModalBottomSheet<void>(
         context: context,

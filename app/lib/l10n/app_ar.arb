@@ -444,5 +444,15 @@
   "csCloud1Title": "أرسل ملفات PDF إلى سحابتك من CamScanner",
   "csCloud1Body": "شارك المستندات أو ارفعها إلى Google Drive أو OneDrive أو Dropbox.",
   "csCloud2Title": "استورد من التخزين السحابي",
-  "csCloud2Body": "اربط الحساب نفسه في لولو سكان، وافتح المجلد واختر استيراد."
+  "csCloud2Body": "اربط الحساب نفسه في لولو سكان، وافتح المجلد واختر استيراد.",
+  "ocrLanguages": "لغات التعرّف على النص",
+  "ocrLanguagesBody": "العربية والإنجليزية تعملان دون اتصال مباشرة. تُنزَّل اللغات الأخرى فقط عند اختيارها، ويُتحقق من سلامتها، ثم تعمل دون اتصال أيضاً.",
+  "ocrLanguagesSubtitle": "اختر لغات التعرّف ونزّلها",
+  "downloadedModels": "النماذج المنزّلة",
+  "modelBundled": "مضمّنة · تعمل دون اتصال",
+  "modelIntegrityFailed": "تلف التنزيل وتم حذفه. حاول مرة أخرى.",
+  "download": "تنزيل",
+  "modelInstalled": "منزّلة · {size}",
+  "modelAvailable": "تنزيل {size}",
+  "downloadFailed": "فشل التنزيل: {error}"
 }

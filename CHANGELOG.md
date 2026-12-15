@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 (build 5) — 2026-12-15 · OCR languages, cloud fixes, smaller ARM64 APK
+### Added
+- **OCR languages** screen: Arabic and English stay bundled; French, German, Spanish, Italian, Portuguese, Turkish, Persian, Urdu, Russian and Hindi models download on demand with progress, cancel and SHA-256 verification.
+- Local Supabase test stack (`backend/supabase/local`, `tools/test/supabase_local.sh`) with live contract, RLS, backup/restore, sync and account-deletion tests.
+### Fixed
+- LoloScan Cloud: file names with Arabic or other non-ASCII characters are now stored correctly; expired tokens are refreshed when Storage reports them as HTTP 400; uploads stream from disk.
+### Changed
+- Android release: R8 and resource shrinking, compressed native libraries, Play-services ML Kit text recognition (offline Tesseract remains the fallback), x86 excluded. ARM64 APK 66.0 MB → 26.8 MB.
+
 ## 1.2.0 (build 3) — 2026-12-15 · Migration, cloud storage, backup and sync
 ### Added
 - **Migration Center** with Import from CamScanner (نقل المستندات من CamScanner) and from other scanner apps: share intent, files, folders (SAF: internal, SD, USB, cloud providers), ZIP, cloud import; PDF/JPEG/PNG/TIFF/WebP/HEIC detected by content; 14-step wizard with preview, duplicate detection (SHA-256), pause/resume/cancel, retries, low-storage guard, verification, provenance, report, error log and history. Originals are never modified.
