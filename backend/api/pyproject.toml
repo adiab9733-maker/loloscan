@@ -1,0 +1,33 @@
+[project]
+name = "waraqa-api"
+version = "1.0.0"
+description = "Waraqa processing service: lossless PDF ops, server OCR, Office conversion, AI document Q&A."
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.120",
+  "uvicorn[standard]>=0.30",
+  "python-multipart>=0.0.9",
+  "pikepdf>=9.0",
+  "pytesseract>=0.3.13",
+  "Pillow>=11.0",
+  "PyJWT[crypto]>=2.9",
+  "anthropic>=2.21",
+  "pydantic-settings>=2.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27", "reportlab>=4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["B008"]  # FastAPI's Depends()/File() defaults are the framework idiom.
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+"app/routers/convert.py" = ["S603"]  # fixed argv, no shell; input path is ours.
