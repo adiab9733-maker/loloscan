@@ -70,6 +70,57 @@ void main() {
       expect(a.confidence, greaterThan(0.8));
     });
 
+    test('declines a page that fills the frame instead of cropping it', () {
+      // Bright paper over the whole frame with a thin dark rim: the quad would
+      // sit on the frame edges, so the detector must not return a crop.
+      const w = 400, h = 300;
+      final luma = Uint8List(w * h)..fillRange(0, w * h, 230);
+      for (var x = 0; x < w; x++) {
+        luma[x] = 20;
+        luma[(h - 1) * w + x] = 20;
+      }
+      final a = const DocumentDetector().analyzeLuma(luma, w, h);
+      expect(a.quad, isNull);
+      expect(a.coversFrame, isTrue);
+    });
+
+    test('coversFrame: full or edge-hugging quads, not a page inside the frame', () {
+      expect(DocumentDetector.coversFrame(Quad.full), isTrue);
+      expect(
+          DocumentDetector.coversFrame(const Quad(Pt(0.005, 0.005), Pt(0.995, 0.01), Pt(0.99, 0.6), Pt(0.004, 0.62))),
+          isTrue);
+      expect(DocumentDetector.coversFrame(const Quad(Pt(0.1, 0.1), Pt(0.9, 0.1), Pt(0.9, 0.9), Pt(0.1, 0.9))), isFalse);
+    });
+
+    test('finds a small page now that the area floor is lower', () {
+      const w = 400, h = 300;
+      final luma = Uint8List(w * h)..fillRange(0, w * h, 40);
+      // 90x70 page = 5.25% of the frame (below the old 12% floor).
+      for (var y = 110; y < 180; y++) {
+        for (var x = 150; x < 240; x++) {
+          luma[y * w + x] = 235;
+        }
+      }
+      final a = const DocumentDetector().analyzeLuma(luma, w, h);
+      expect(a.quad, isNotNull);
+    });
+
+    test('dilation joins a page cut into strips by dark text lines', () {
+      const w = 400, h = 300;
+      final luma = Uint8List(w * h)..fillRange(0, w * h, 40);
+      for (var y = 40; y < 260; y++) {
+        for (var x = 80; x < 320; x++) {
+          // Full-width 1px text lines every 6 rows split the paper.
+          luma[y * w + x] = (y % 6 == 0) ? 60 : 235;
+        }
+      }
+      final a = const DocumentDetector().analyzeLuma(luma, w, h, rowStride: w);
+      expect(a.quad, isNotNull);
+      final q = a.quad!;
+      expect(q.tl.distanceTo(const Pt(0.2, 0.1333)), lessThan(0.03));
+      expect(q.br.distanceTo(const Pt(0.8, 0.8667)), lessThan(0.03));
+    });
+
     test('reports no document on an empty frame', () {
       final luma = Uint8List(320 * 240)..fillRange(0, 320 * 240, 30);
       final a = const DocumentDetector().analyzeLuma(luma, 320, 240);

@@ -11,7 +11,6 @@ import '../../../core/vision/enhancement.dart';
 import '../../../core/vision/geometry.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
-import '../../documents/domain/models.dart';
 import '../../documents/presentation/library_providers.dart';
 import '../application/scan_service.dart';
 import 'quad_painter.dart';
@@ -19,10 +18,21 @@ import 'quad_painter.dart';
 /// Non-destructive page editor: crop (draggable corners with magnifier),
 /// rotate, filters with live preview, manual adjustments, and
 /// press-and-hold comparison with the original.
+///
+/// Edits either a saved page ([documentId] + [pageId]) or, straight from the
+/// camera, an unsaved [capture]; then Save pops the new [EditRecipe] and the
+/// scanner keeps it with the capture.
 class PageEditorScreen extends ConsumerStatefulWidget {
-  const PageEditorScreen({super.key, required this.documentId, required this.pageId});
-  final String documentId;
-  final String pageId;
+  const PageEditorScreen({super.key, required String this.documentId, required String this.pageId})
+      : capture = null,
+        captureRecipe = null;
+  const PageEditorScreen.capture({super.key, required Capture this.capture, required EditRecipe this.captureRecipe})
+      : documentId = null,
+        pageId = null;
+  final String? documentId;
+  final String? pageId;
+  final Capture? capture;
+  final EditRecipe? captureRecipe;
 
   @override
   ConsumerState<PageEditorScreen> createState() => _PageEditorScreenState();
@@ -31,9 +41,9 @@ class PageEditorScreen extends ConsumerStatefulWidget {
 enum _Tab { crop, filters, adjust }
 
 class _PageEditorScreenState extends ConsumerState<PageEditorScreen> {
-  late DocPage _page;
+  late String _originalPath;
   late EditRecipe _recipe;
-  _Tab _tab = _Tab.filters;
+  late _Tab _tab = widget.capture != null ? _Tab.crop : _Tab.filters;
   Uint8List? _preview;
   Uint8List? _originalBytes;
   bool _comparing = false;
@@ -44,9 +54,15 @@ class _PageEditorScreenState extends ConsumerState<PageEditorScreen> {
   @override
   void initState() {
     super.initState();
-    _page = ref.read(pagesProvider(widget.documentId)).firstWhere((p) => p.id == widget.pageId);
-    _recipe = _page.recipe;
-    File(_page.originalPath).readAsBytes().then((b) {
+    if (widget.capture != null) {
+      _originalPath = widget.capture!.path;
+      _recipe = widget.captureRecipe!;
+    } else {
+      final page = ref.read(pagesProvider(widget.documentId!)).firstWhere((p) => p.id == widget.pageId);
+      _originalPath = page.originalPath;
+      _recipe = page.recipe;
+    }
+    File(_originalPath).readAsBytes().then((b) {
       _originalBytes = b;
       _renderPreview();
     });
@@ -70,13 +86,19 @@ class _PageEditorScreenState extends ConsumerState<PageEditorScreen> {
   }
 
   Future<void> _save({bool all = false}) async {
+    if (widget.capture != null) {
+      // Unsaved capture: hand the recipe back to the scanner.
+      Navigator.of(context).pop(_recipe);
+      return;
+    }
     final t = AppLocalizations.of(context);
     final svc = ref.read(scanServiceProvider);
+    final page = ref.read(documentRepositoryProvider).pages(widget.documentId!).firstWhere((p) => p.id == widget.pageId);
     await runWithProgress(context, t.processing, () async {
-      await svc.updateRecipe(_page, _recipe);
+      await svc.updateRecipe(page, _recipe);
       if (all) {
-        for (final p in ref.read(documentRepositoryProvider).pages(widget.documentId)) {
-          if (p.id == _page.id) continue;
+        for (final p in ref.read(documentRepositoryProvider).pages(widget.documentId!)) {
+          if (p.id == page.id) continue;
           await svc.updateRecipe(p, p.recipe.copyWith(filter: _recipe.filter, adjustments: _recipe.adjustments));
         }
       }
@@ -115,7 +137,7 @@ class _PageEditorScreenState extends ConsumerState<PageEditorScreen> {
             icon: const Icon(Icons.rotate_right),
             onPressed: () => _update(_recipe.copyWith(quarterTurns: (_recipe.quarterTurns + 1) % 4)),
           ),
-          if (_tab != _Tab.crop) TextButton(onPressed: () => _save(all: true), child: Text(t.applyToAll)),
+          if (_tab != _Tab.crop && widget.capture == null) TextButton(onPressed: () => _save(all: true), child: Text(t.applyToAll)),
           FilledButton(onPressed: _save, child: Text(t.save)),
           const SizedBox(width: 8),
         ],
@@ -160,10 +182,9 @@ class _PageEditorScreenState extends ConsumerState<PageEditorScreen> {
 
   /// Corner editing on the original image, with a magnifier while dragging.
   Widget _cropView(ColorScheme scheme) {
-    final w = _page.width, h = _page.height;
-    final file = File(_page.originalPath);
+    final file = File(_originalPath);
     return FutureBuilder<Size>(
-      future: _imageSize(file, w, h),
+      future: _imageSize(file),
       builder: (context, snap) {
         if (!snap.hasData) return const Center(child: CircularProgressIndicator());
         final size = snap.data!;
@@ -209,7 +230,8 @@ class _PageEditorScreenState extends ConsumerState<PageEditorScreen> {
                   Positioned.fill(child: Image.file(file, fit: BoxFit.fill, cacheWidth: 1400)),
                   Positioned.fill(
                     child: CustomPaint(
-                        painter: QuadPainter(quad: _recipe.crop, color: scheme.primary, handles: true, activeIndex: _dragIndex)),
+                        painter: QuadPainter(
+                            quad: _recipe.crop, color: scheme.primary, handles: true, activeIndex: _dragIndex, outlined: true)),
                   ),
                   if (_dragPos != null)
                     Positioned(
@@ -232,7 +254,7 @@ class _PageEditorScreenState extends ConsumerState<PageEditorScreen> {
   }
 
   /// Oriented (EXIF-applied) aspect of the original, decoded at tiny size.
-  Future<Size> _imageSize(File f, int? w, int? h) async {
+  Future<Size> _imageSize(File f) async {
     final buffer = await ui.ImmutableBuffer.fromFilePath(f.path);
     final codec = await ui.instantiateImageCodecFromBuffer(buffer, targetWidth: 64);
     final frame = await codec.getNextFrame();

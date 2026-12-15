@@ -10,7 +10,11 @@ class FrameAnalysis {
     required this.confidence,
     required this.sharpness,
     required this.meanLuma,
+    this.coversFrame = false,
   });
+
+  /// The page fills the frame or is clipped by it, so it must not be cropped.
+  final bool coversFrame;
 
   /// Detected document corners in normalized (0..1) coordinates, or null.
   final Quad? quad;
@@ -31,7 +35,7 @@ class FrameAnalysis {
 class QualityThresholds {
   static const double minSharpness = 60;
   static const double minLuma = 55;
-  static const double minAreaRatio = 0.12;
+  static const double minAreaRatio = 0.04;
 }
 
 /// Pure-Dart document boundary detector.
@@ -74,7 +78,10 @@ class DocumentDetector {
     final blurred = _boxBlur(small, w, h, 2);
     final t = _otsu(blurred);
 
-    final (component, area) = _largestComponent(blurred, w, h, t);
+    // Text is darker than paper and cuts the page into strips that the flood
+    // fill cannot join; one dilation pass reconnects them. _dilate writes
+    // 255/0, so the component search runs with a threshold of 0.
+    final (component, area) = _largestComponent(_dilate(blurred, w, h, t), w, h, 0);
     if (component == null || area / (w * h) < QualityThresholds.minAreaRatio) {
       return FrameAnalysis(quad: null, confidence: 0, sharpness: sharp, meanLuma: mean);
     }
@@ -82,6 +89,14 @@ class DocumentDetector {
     final quad = _fitCorners(component, w, h);
     if (quad == null || !quad.isConvex) {
       return FrameAnalysis(quad: null, confidence: 0, sharpness: sharp, meanLuma: mean);
+    }
+
+    // A quad sitting on the frame edges, or filling the frame, means the page
+    // is clipped or the background merged with the paper. Cropping it would
+    // cut content or crop the wrong region, so report no document and let the
+    // caller keep the full frame.
+    if (coversFrame(quad)) {
+      return FrameAnalysis(quad: null, confidence: 0, sharpness: sharp, meanLuma: mean, coversFrame: true);
     }
 
     // Confidence: how much of the quad the component fills (a rectangle-like
@@ -96,6 +111,43 @@ class DocumentDetector {
       sharpness: sharp,
       meanLuma: mean,
     );
+  }
+
+  /// 3x3 max filter over the bright mask: 255 where any neighbour is above
+  /// [t]. Reconnects the paper across dark text lines before the flood fill.
+  static Uint8List _dilate(Uint8List p, int w, int h, int t) {
+    final out = Uint8List(w * h);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var bright = false;
+        for (var dy = -1; dy <= 1 && !bright; dy++) {
+          final yy = y + dy;
+          if (yy < 0 || yy >= h) continue;
+          for (var dx = -1; dx <= 1; dx++) {
+            final xx = x + dx;
+            if (xx < 0 || xx >= w) continue;
+            if (p[yy * w + xx] > t) {
+              bright = true;
+              break;
+            }
+          }
+        }
+        if (bright) out[y * w + x] = 255;
+      }
+    }
+    return out;
+  }
+
+  /// True when the quad fills the frame or three or more of its corners sit on
+  /// the frame edge: the page is clipped, so a crop would cut content.
+  static bool coversFrame(Quad q) {
+    if (q.area > 0.95) return true;
+    const tol = 0.015;
+    var touching = 0;
+    for (final p in q.points) {
+      if (p.x <= tol || p.x >= 1 - tol || p.y <= tol || p.y >= 1 - tol) touching++;
+    }
+    return touching >= 3;
   }
 
   static double _laplacianVariance(Uint8List p, int w, int h) {

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.2 (build 7) — 2026-12-15 · Visible crops and a stricter detector
+### Added
+- Crop button on the camera opens the page editor for the last unsaved capture.
+- Every capture goes through the review screen before saving, with its crop corners drawn on the photo; tap a page to adjust the crop.
+- "No crop" notice when the page fills the frame or no edges are found; the whole photo is kept instead of a wrong crop.
+- Camera overlay: static page guide in every mode, two-pass outline (dark under light), and corner dots.
+### Changed
+- Detector: one dilation pass reconnects paper split by text lines; area floor 12% → 4%; still-photo detection runs at 512 px; quads that fill or hug the frame are declined.
+- Unsaved captures keep their edited recipe in the scan draft.
+
 ## 1.3.1 (build 6) — 2026-12-15 · Scanner reliability
 ### Added
 - Tap the capture thumbnail to review unsaved pages: reorder, delete, zoom.

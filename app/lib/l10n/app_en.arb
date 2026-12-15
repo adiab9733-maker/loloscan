@@ -881,7 +881,7 @@
     }
   },
   "reviewCaptures": "Review pages",
-  "reviewCapturesHint": "These pages aren't saved yet. Drag to reorder, or delete the ones you don't want.",
+  "reviewCapturesHint": "Check the corners before saving. Tap a page to adjust its crop, drag to reorder, or delete the ones you don't want.",
   "discardScanTitle": "Discard this scan?",
   "discardScanBody": "{count, plural, =1{1 unsaved page will be deleted.} other{{count} unsaved pages will be deleted.}}",
   "@discardScanBody": {
@@ -899,5 +899,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "editPage": "Edit page",
+  "noCrop": "No crop",
+  "noCropFillsFrame": "The page fills the frame, so it won't be cropped.",
+  "noCropNotFound": "No page edges found, so the whole photo is kept."
 }

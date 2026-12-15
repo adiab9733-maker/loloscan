@@ -21,6 +21,9 @@ phases below are sized so each ships a usable app.
 | Unsaved scan draft kept until the document exists; save errors shown on Home with Resume | Built | `scanner_screen.dart`, `home_screen.dart` |
 | Confirm before discarding a scan with X/back; orphaned files cleaned (unreferenced, older than 24 h) | Built | `ScanService.cleanOrphans` |
 | Camera at `veryHigh`; saved page renders capped at 3000 px (originals untouched); one decode per page render | Built | `renderPageInIsolate` |
+| Crop corners shown on every capture before saving; editor reachable from the camera | Built | `capture_review_screen.dart`, `PageEditorScreen.capture` |
+| No crop when the page fills/hugs the frame or no edges are found (told to the user) | Built | `DocumentDetector.coversFrame`, `ScanService.detectCrop` |
+| Live overlay: page guide in every mode, dark+light outline, corner dots | Built | `quad_painter.dart` |
 | Blur / low-light detection | Built | Laplacian variance, mean luma |
 | Motion detection | Partial | Implied by stability tracker |
 | Multi-page batch, import gallery images, import PDF | Built | |

@@ -2,7 +2,7 @@ name: loloscan
 description: "LoloScan: offline-first document scanner, OCR and PDF suite."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.3.1+6
+version: 1.3.2+7
 
 environment:
   sdk: ^3.14.3

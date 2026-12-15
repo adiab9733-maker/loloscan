@@ -2841,7 +2841,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewCapturesHint.
   ///
   /// In en, this message translates to:
-  /// **'These pages aren\'t saved yet. Drag to reorder, or delete the ones you don\'t want.'**
+  /// **'Check the corners before saving. Tap a page to adjust its crop, drag to reorder, or delete the ones you don\'t want.'**
   String get reviewCapturesHint;
 
   /// No description provided for @discardScanTitle.
@@ -2867,6 +2867,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The scan couldn\'t be saved: {error}. Your pages are kept, so you can try again.'**
   String scanSaveFailed(String error);
+
+  /// No description provided for @editPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit page'**
+  String get editPage;
+
+  /// No description provided for @noCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'No crop'**
+  String get noCrop;
+
+  /// No description provided for @noCropFillsFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'The page fills the frame, so it won\'t be cropped.'**
+  String get noCropFillsFrame;
+
+  /// No description provided for @noCropNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No page edges found, so the whole photo is kept.'**
+  String get noCropNotFound;
 }
 
 class _AppLocalizationsDelegate

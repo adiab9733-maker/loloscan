@@ -30,12 +30,28 @@ class Capture {
   final Quad? quad;
   final EditRecipe? recipe;
 
-  Map<String, dynamic> toJson() => {'path': path, if (quad != null) 'quad': quad!.toJson()};
-  factory Capture.fromJson(Map<String, dynamic> j) =>
-      Capture(path: j['path'] as String, quad: j['quad'] == null ? null : Quad.fromJson(j['quad'] as List));
+  /// The recipe this capture will be saved with: the user's edits if any,
+  /// otherwise the detected corners and the mode's filter.
+  EditRecipe recipeFor(ScanFilter defaultFilter) => recipe ?? EditRecipe(crop: quad ?? Quad.full, filter: defaultFilter);
+
+  Capture withRecipe(EditRecipe r) => Capture(path: path, quad: quad, recipe: r);
+
+  Map<String, dynamic> toJson() =>
+      {'path': path, if (quad != null) 'quad': quad!.toJson(), if (recipe != null) 'recipe': recipe!.toJson()};
+  factory Capture.fromJson(Map<String, dynamic> j) => Capture(
+        path: j['path'] as String,
+        quad: j['quad'] == null ? null : Quad.fromJson(j['quad'] as List),
+        recipe: j['recipe'] == null ? null : EditRecipe.fromJson(j['recipe'] as Map<String, dynamic>),
+      );
 }
 
-Quad? _detectInIsolate(Uint8List bytes) {
+/// Why a capture is kept uncropped, so the UI can say so instead of
+/// cropping silently.
+enum NoCropReason { notFound, fillsFrame }
+
+typedef CropDetection = ({Quad? quad, NoCropReason? noCrop});
+
+FrameAnalysis? _detectInIsolate(Uint8List bytes) {
   final im = img.decodeImage(bytes);
   if (im == null) return null;
   // Shrink first, then rotate the small copy: no full-size rotated copy.
@@ -48,7 +64,7 @@ Quad? _detectInIsolate(Uint8List bytes) {
     small.exif.imageIfd.orientation = orientation;
   }
   final oriented = orientation != null && orientation != 1 ? img.bakeOrientation(small) : small;
-  return const DocumentDetector().analyzeLuma(ImageOps.luma(oriented), oriented.width, oriented.height).quad;
+  return const DocumentDetector(workingSize: 512).analyzeLuma(ImageOps.luma(oriented), oriented.width, oriented.height);
 }
 
 /// Orchestrates captures -> pages -> exports. Heavy pixel work always runs in
@@ -69,7 +85,14 @@ class ScanService {
     return dest;
   }
 
-  Future<Quad?> detect(String path) async => compute(_detectInIsolate, await File(path).readAsBytes());
+  /// Detected page corners, or null with the reason the photo stays whole.
+  Future<CropDetection> detectCrop(String path) async {
+    final a = await compute(_detectInIsolate, await File(path).readAsBytes());
+    if (a?.quad != null) return (quad: a!.quad, noCrop: null);
+    return (quad: null, noCrop: a?.coversFrame == true ? NoCropReason.fillsFrame : NoCropReason.notFound);
+  }
+
+  Future<Quad?> detect(String path) async => (await detectCrop(path)).quad;
 
   /// Renders the page (longest side at most [kPageMaxSide]) and its
   /// thumbnail from a single decode of the original; updates the DB.
@@ -101,7 +124,7 @@ class ScanService {
   }
 
   Future<DocPage> addCapture(String documentId, Capture c, ScanMode mode, {int? position}) async {
-    final recipe = c.recipe ?? EditRecipe(crop: c.quad ?? Quad.full, filter: mode.defaultFilter);
+    final recipe = c.recipeFor(mode.defaultFilter);
     final page = _repo.addPage(documentId, originalPath: c.path, recipe: recipe, position: position);
     return renderPage(page);
   }

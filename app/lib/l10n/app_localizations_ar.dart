@@ -1638,7 +1638,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reviewCapturesHint =>
-      'هذه الصفحات لم تُحفظ بعد. اسحب لإعادة الترتيب، أو احذف ما لا تريده.';
+      'راجع الزوايا قبل الحفظ. اضغط على صفحة لتعديل القص، واسحب لإعادة الترتيب، أو احذف ما لا تريده.';
 
   @override
   String get discardScanTitle => 'تجاهل هذا المسح؟';
@@ -1663,4 +1663,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String scanSaveFailed(String error) {
     return 'تعذّر حفظ المسح: $error. صفحاتك محفوظة، ويمكنك المحاولة مرة أخرى.';
   }
+
+  @override
+  String get editPage => 'تعديل الصفحة';
+
+  @override
+  String get noCrop => 'بدون قص';
+
+  @override
+  String get noCropFillsFrame => 'الصفحة تملأ الإطار، لذلك لن يتم قصّها.';
+
+  @override
+  String get noCropNotFound =>
+      'لم يتم العثور على حواف الصفحة، لذلك ستُحفظ الصورة كاملة.';
 }

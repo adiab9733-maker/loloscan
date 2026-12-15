@@ -38,6 +38,17 @@ void main() {
     });
   });
 
+  test('a capture keeps its edited recipe in the saved draft', () {
+    const crop = Quad(Pt(0.1, 0.1), Pt(0.9, 0.1), Pt(0.9, 0.9), Pt(0.1, 0.9));
+    final c = const Capture(path: '/x.jpg', quad: crop)
+        .withRecipe(const EditRecipe(crop: Quad.full, filter: ScanFilter.grayscale, quarterTurns: 1));
+    final back = Capture.fromJson(c.toJson());
+    expect(back.quad, crop);
+    expect(back.recipe!.crop, Quad.full);
+    expect(back.recipeFor(ScanFilter.magicColor).filter, ScanFilter.grayscale);
+    expect(const Capture(path: '/y.jpg').recipeFor(ScanFilter.magicColor).crop, Quad.full);
+  });
+
   group('cleanOrphans', () {
     late Directory root;
     late LibraryDatabase db;

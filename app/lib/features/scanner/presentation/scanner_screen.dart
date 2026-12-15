@@ -12,7 +12,9 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/providers.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/theme/brand.dart';
 import '../../../core/vision/document_detector.dart';
+import '../../../core/vision/enhancement.dart';
 import '../../../core/vision/geometry.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
@@ -22,6 +24,7 @@ import '../../settings/settings_controller.dart';
 import '../application/scan_service.dart';
 import '../domain/scan_mode.dart';
 import 'capture_review_screen.dart';
+import 'page_editor_screen.dart';
 import 'quad_painter.dart';
 
 class _LumaFrame {
@@ -146,6 +149,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
             confidence: a.confidence,
             sharpness: a.sharpness,
             meanLuma: a.meanLuma,
+            coversFrame: a.coversFrame,
           );
           final progress = _tracker.push(analysis);
           setState(() {
@@ -179,7 +183,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       final shot = await c.takePicture();
       final svc = ref.read(scanServiceProvider);
       final kept = await svc.keepOriginal(shot.path);
-      final quad = await svc.detect(kept);
+      final found = await svc.detectCrop(kept);
+      final quad = found.quad;
+      _tellNoCrop(found.noCrop);
       if (_mode.splitSpread) {
         // Open book: split the spread into left and right pages.
         final q = quad ?? Quad.full;
@@ -194,10 +200,10 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
       _saveSession();
       _tracker.reset();
       if (!_mode.multiPage && !(_mode.twoSided && _captures.length < 2)) {
-        await _finish();
-        return;
+        // Show the corners before saving instead of cropping unseen.
+        if (await _review()) return;
       }
-      await c.startImageStream(_onFrame);
+      if (mounted && identical(_camera, c)) await c.startImageStream(_onFrame);
     } on CameraException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.description ?? e.code)));
     } finally {
@@ -226,18 +232,61 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     await ref.read(scanServiceProvider).deleteFiles(removed.map((c) => c.path).toSet().difference(kept));
   }
 
-  Future<void> _review() async {
-    final result = await Navigator.of(context)
-        .push<List<Capture>>(MaterialPageRoute(builder: (_) => CaptureReviewScreen(captures: List.of(_captures))));
-    if (result == null || !mounted) return;
-    final removed = _captures.where((c) => !result.contains(c)).toList();
+  /// Says why a capture is kept whole, instead of cropping it wrongly.
+  void _tellNoCrop(NoCropReason? reason) {
+    if (reason == null || !mounted) return;
+    final t = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(reason == NoCropReason.fillsFrame ? t.noCropFillsFrame : t.noCropNotFound),
+        duration: const Duration(seconds: 3),
+      ));
+  }
+
+  void _applyCaptures(List<Capture> next) {
+    final removed = _captures.where((c) => !next.contains(c)).toList();
     setState(
       () => _captures
         ..clear()
-        ..addAll(result),
+        ..addAll(next),
     );
     _saveSession();
-    await _deleteUnused(removed);
+    unawaited(_deleteUnused(removed));
+  }
+
+  /// Opens the review screen (corners drawn on every page). Returns true when
+  /// the user saved, which also creates the document.
+  Future<bool> _review() async {
+    if (_captures.isEmpty) return false;
+    final result = await Navigator.of(context).push<CaptureReview>(MaterialPageRoute(
+        builder: (_) => CaptureReviewScreen(captures: List.of(_captures), defaultFilter: _mode.defaultFilter)));
+    if (result == null || !mounted) return false;
+    _applyCaptures(result.captures);
+    if (!result.save || _captures.isEmpty) return false;
+    await _finish();
+    return true;
+  }
+
+  /// Opens the page editor on the last capture, straight from the camera.
+  Future<void> _editLast() async {
+    if (_captures.isEmpty) return;
+    final i = _captures.length - 1;
+    final c = _captures[i];
+    final recipe = await Navigator.of(context).push<EditRecipe>(MaterialPageRoute(
+        builder: (_) => PageEditorScreen.capture(capture: c, captureRecipe: c.recipeFor(_mode.defaultFilter))));
+    if (recipe == null || !mounted) return;
+    setState(() => _captures[i] = c.withRecipe(recipe));
+    _saveSession();
+  }
+
+  /// Review from the camera: pauses frame analysis while the review is open.
+  Future<void> _reviewFromCamera() async {
+    final c = _camera;
+    final streaming = c?.value.isStreamingImages ?? false;
+    if (streaming) await c!.stopImageStream();
+    final saved = await _review();
+    if (!saved && streaming && mounted && identical(_camera, c)) await c!.startImageStream(_onFrame);
   }
 
   /// Asks before leaving with unsaved pages; on discard deletes their files
@@ -274,7 +323,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     final svc = ref.read(scanServiceProvider);
     for (final f in files) {
       final kept = await svc.keepOriginal(f.path);
-      _captures.add(Capture(path: kept, quad: await svc.detect(kept)));
+      final found = await svc.detectCrop(kept);
+      _captures.add(Capture(path: kept, quad: found.quad));
+      if (files.length == 1) _tellNoCrop(found.noCrop);
     }
     _saveSession();
     setState(() {});
@@ -325,6 +376,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
   String _hint(AppLocalizations t) {
     if (_mode.twoSided) return _captures.isEmpty ? t.idFront : t.idBack;
     final a = _analysis;
+    if (a?.coversFrame == true) return t.noCropFillsFrame;
     if (a == null || a.quad == null) return a?.isLowLight == true ? t.tooDark : t.noDocument;
     if (a.isLowLight) return t.tooDark;
     if (a.isBlurry) return t.tooBlurry;
@@ -366,6 +418,13 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                   children: [
                     IconButton(color: Colors.white, icon: const Icon(Icons.close), onPressed: _close),
                     const Spacer(),
+                    if (_captures.isNotEmpty)
+                      IconButton(
+                        color: Colors.white,
+                        tooltip: t.editPage,
+                        icon: const Icon(Icons.crop),
+                        onPressed: _capturing ? null : _editLast,
+                      ),
                     IconButton(
                       color: Colors.white,
                       icon: Icon(switch (_flash) {
@@ -422,20 +481,30 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                       CustomPaint(
                                         painter: QuadPainter(
                                           quad: _analysis?.quad,
-                                          color: scheme.primary,
+                                          color: Brand.mint,
                                           progress: _progress,
+                                          handles: true,
+                                          outlined: true,
                                         ),
                                       ),
-                                      if (_mode.aspect != null && _analysis?.quad == null)
+                                      // Static guide in every mode while nothing is detected:
+                                      // the mode's card shape, or an A4 page.
+                                      if (_analysis?.quad == null)
                                         Center(
                                           child: FractionallySizedBox(
                                             widthFactor: 0.85,
                                             child: AspectRatio(
-                                              aspectRatio: _mode.aspect!,
+                                              aspectRatio: _mode.aspect ?? 1 / 1.4142,
                                               child: DecoratedBox(
                                                 decoration: BoxDecoration(
-                                                  border: Border.all(color: Colors.white70, width: 2),
+                                                  border: Border.all(color: Colors.black54, width: 5),
                                                   borderRadius: BorderRadius.circular(12),
+                                                ),
+                                                child: DecoratedBox(
+                                                  decoration: BoxDecoration(
+                                                    border: Border.all(color: Colors.white, width: 2),
+                                                    borderRadius: BorderRadius.circular(9),
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -504,7 +573,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                                 button: true,
                                 label: t.reviewCaptures,
                                 child: InkWell(
-                                  onTap: _capturing ? null : _review,
+                                  onTap: _capturing ? null : _reviewFromCamera,
                                   borderRadius: BorderRadius.circular(8),
                                   child: Badge(
                                     label: Text('${_captures.length}'),
@@ -549,7 +618,8 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
                         height: 64,
                         child: _captures.isEmpty
                             ? null
-                            : IconButton.filled(icon: const Icon(Icons.check), onPressed: _finish, tooltip: t.done),
+                            : IconButton.filled(icon: const Icon(Icons.check), onPressed: _reviewFromCamera,
+                                tooltip: t.done),
                       ),
                     ],
                   ),

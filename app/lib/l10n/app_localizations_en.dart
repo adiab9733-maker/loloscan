@@ -1629,7 +1629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewCapturesHint =>
-      'These pages aren\'t saved yet. Drag to reorder, or delete the ones you don\'t want.';
+      'Check the corners before saving. Tap a page to adjust its crop, drag to reorder, or delete the ones you don\'t want.';
 
   @override
   String get discardScanTitle => 'Discard this scan?';
@@ -1652,4 +1652,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String scanSaveFailed(String error) {
     return 'The scan couldn\'t be saved: $error. Your pages are kept, so you can try again.';
   }
+
+  @override
+  String get editPage => 'Edit page';
+
+  @override
+  String get noCrop => 'No crop';
+
+  @override
+  String get noCropFillsFrame =>
+      'The page fills the frame, so it won\'t be cropped.';
+
+  @override
+  String get noCropNotFound =>
+      'No page edges found, so the whole photo is kept.';
 }
