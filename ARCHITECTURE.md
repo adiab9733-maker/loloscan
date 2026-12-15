@@ -8,19 +8,34 @@ loloscan/
 │   │   ├── pdf/              PDF builder, AES-256 handler, PDFium toolkit, layouts
 │   │   ├── ocr/              OCR models, hOCR parser
 │   │   ├── text/             Arabic search normalisation
+│   │   ├── migration/        file sniffing, hashing, natural sort, import planner, source apps
+│   │   ├── backup/           AES-256-GCM stream crypto, .loloscanbackup container
+│   │   ├── cloud/            CloudStore + WebDAV, S3 (SigV4), Drive, OneDrive, Dropbox, Box, Supabase
+│   │   ├── platform/         FilesBridge (SAF, share intents, StatFs, HEIC) Dart side
 │   │   ├── config/ theme/ router/ providers.dart
 │   ├── lib/features/         One folder per module (data / domain / presentation)
 │   │   ├── scanner/ documents/ tools/ ocr/ qr/ ai/ security/ settings/ billing/ home/
+│   │   ├── migration/ cloud/ backup/ sync/ storage/ account/
 │   ├── lib/l10n/             app_en.arb, app_ar.arb (generated localizations)
 │   ├── assets/               Noto Sans Arabic (OFL), Tesseract ara/eng models
 │   └── test/                 unit + widget tests (run on the host, no device)
 ├── backend/
 │   ├── supabase/migrations/  Postgres schema, RLS, storage policies
-│   └── api/                  FastAPI: /v1/pdf, /v1/ocr, /v1/convert, /v1/ai
+│   └── api/                  FastAPI: /v1/pdf, /v1/ocr, /v1/convert, /v1/ai, /v1/oauth/box, /v1/account
 └── docs/
 ```
 
 ## Key decisions
+
+**Migration, cloud, backup, sync (1.2.0).** Imports go through a planner
+(sniff → probe → hash → dedupe) and a resumable runner that writes to the
+library through an `ImportSink`, with job state in SQLite. Every cloud
+provider implements one path-based `CloudStore` interface; backup and sync
+are written once against it. Backups are content-addressed snapshots
+(optionally AES-256-GCM); sync is a three-way hash merge with conflict copies.
+Background runs use WorkManager (`background_jobs.dart`). Secrets live in the
+Keystore (`SecretStore`), never in SQLite. Native Android pieces (SAF, share
+intents, HEIC) are in `FilesBridge.kt`.
 
 **Brand layer.** `core/theme/brand.dart` holds names, colours and fonts;
 `features/splash/` draws the animated splash with the same vector geometry as

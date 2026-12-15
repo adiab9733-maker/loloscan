@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/providers.dart';
+import 'features/backup/application/background_jobs.dart';
 import 'features/settings/settings_controller.dart';
 
 Future<void> main() async {
@@ -27,6 +28,14 @@ Future<void> main() async {
   // Cloud is optional: guest mode and every offline feature work without it.
   if (AppConfig.cloudConfigured) {
     await Supabase.initialize(url: AppConfig.supabaseUrl, publishableKey: AppConfig.supabaseAnonKey);
+  }
+
+  // WorkManager for scheduled backup/sync. A failure here must never stop
+  // the app from opening; backups then simply run when opened manually.
+  try {
+    await BackgroundJobs.init();
+  } catch (e) {
+    debugPrint('Background jobs unavailable: $e');
   }
 
   runApp(ProviderScope(

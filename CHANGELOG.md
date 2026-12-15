@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0 (build 3) — 2026-12-15 · Migration, cloud storage, backup and sync
+### Added
+- **Migration Center** with Import from CamScanner (نقل المستندات من CamScanner) and from other scanner apps: share intent, files, folders (SAF: internal, SD, USB, cloud providers), ZIP, cloud import; PDF/JPEG/PNG/TIFF/WebP/HEIC detected by content; 14-step wizard with preview, duplicate detection (SHA-256), pause/resume/cancel, retries, low-storage guard, verification, provenance, report, error log and history. Originals are never modified.
+- **Cloud Storage Center**: Google Drive, OneDrive, Dropbox, Box, LoloScan Cloud (Supabase), Nextcloud/WebDAV, S3-compatible. Multiple accounts, browse, folders, upload, download, import, share links, quota, reconnect, disconnect with token revocation. Providers without a client id show "Not configured in this build".
+- **Backup & Restore**: incremental, content-addressed cloud backups with schedules (after scan, hourly, daily, weekly), Wi-Fi/mobile data/charging conditions, optional AES-256 encryption, verification, retention, notifications; portable `.loloscanbackup` files; selective restore with keep both / skip / confirmed replace.
+- **Sync Center**: offline-first two-way sync with conflict copies, selected folders, cloud-only documents, mass-deletion guard; local deletion does not delete cloud copies unless enabled.
+- **Storage Manager**, **LoloScan Cloud account** (magic link, Google, Apple, sign out everywhere, delete account), **Privacy & Security** screen.
+- Backend: `POST /v1/oauth/box/token`, `POST /v1/oauth/box/revoke`, `DELETE /v1/account`.
+### Changed
+- Library database schema v2 (additive migration, existing documents kept).
+- Android: minSdk 26, compileSdk 37 (targetSdk 36), core library desugaring, ARM-only packaging (arm64-v8a + armeabi-v7a).
+- Release builds are signed with the permanent LoloScan release key (1.1.0 test installs must be uninstalled once).
+- LoloScan Cloud sign-in redirect is now `loloscan://login-callback` (add it in Supabase Auth).
+- CI uses Java 21.
+
 ## 1.1.0 (build 2) — 2026-12-15 · Rebrand to LoloScan
 ### Changed
 - App renamed **LoloScan** (Arabic **لولو سكان**), store name "LoloScan – AI Scanner & PDF", tagline "Scan Smart. Live Paperless."

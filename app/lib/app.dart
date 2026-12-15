@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/migration/presentation/shared_intake.dart';
 import 'features/security/app_lock_gate.dart';
 import 'features/splash/splash_overlay.dart';
 import 'features/settings/settings_controller.dart';
@@ -43,7 +44,7 @@ class LoloScanApp extends ConsumerWidget {
       },
       builder: (context, child) => SplashOverlay(
         enabled: showSplash,
-        child: AppLockGate(child: child ?? const SizedBox()),
+        child: AppLockGate(child: SharedIntake(child: child ?? const SizedBox())),
       ),
     );
   }

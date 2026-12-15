@@ -126,6 +126,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ]),
           ),
         ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Card(
+              child: ListTile(
+                leading: const Icon(Icons.move_down),
+                title: Text(t.importFromCamScanner),
+                subtitle: Text(t.importFromCamScannerHomeBody),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Routes.migrate),
+              ),
+            ),
+          ),
+        ),
         SliverToBoxAdapter(child: SectionHeader(t.recentDocuments, action: TextButton(onPressed: () => context.go(Routes.documents), child: Text(t.allDocuments)))),
         SliverToBoxAdapter(
           child: recent.isEmpty

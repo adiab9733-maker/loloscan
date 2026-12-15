@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - name: Build release APK (debug-signed)
         run: flutter build apk --release --dart-define=LOLOSCAN_EDITION=personal
       - uses: actions/upload-artifact@v4

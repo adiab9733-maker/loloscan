@@ -16,6 +16,8 @@ import '../../../core/vision/document_detector.dart';
 import '../../../core/vision/geometry.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/common.dart';
+import '../../backup/application/background_jobs.dart';
+import '../../backup/application/backup_settings.dart';
 import '../../settings/settings_controller.dart';
 import '../application/scan_service.dart';
 import '../domain/scan_mode.dart';
@@ -221,6 +223,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> with WidgetsBindi
     });
     ref.read(documentRepositoryProvider).clearScanSession(_sessionId);
     ref.read(libraryRevisionProvider.notifier).bump();
+    if (docId != null) unawaited(BackgroundJobs.afterLibraryChange(ref.read(backupSettingsProvider)).catchError((_) {}));
     if (!mounted) return;
     if (docId == null) return context.pop();
     widget.appendTo != null ? context.pop() : context.pushReplacement(Routes.document(docId));

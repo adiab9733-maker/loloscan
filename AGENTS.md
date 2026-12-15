@@ -19,3 +19,10 @@ Shared instructions for any AI agent or contributor working on LoloScan.
 9. **Brand:** always "LoloScan" (Arabic "لولو سكان"), ids `com.loloscan.app`,
    colours/fonts from `Brand`. Generated brand assets come from
    `tools/brand/generate.py`.
+10. **Data safety:** imports never touch source files; restores never
+    overwrite (replace = recycle bin + explicit confirmation); sync never
+    propagates deletions unless the user enabled it; never delete the only copy.
+11. **Cloud honesty:** a provider without a configured client id must say
+    "Not configured in this build"; never simulate a connection or success.
+12. **Release signing:** never overwrite or delete the release keystore; keep
+    `key.properties` and `*.jks` out of git (the repo is public).

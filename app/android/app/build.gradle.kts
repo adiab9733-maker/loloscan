@@ -15,12 +15,26 @@ plugins {
 
 android {
     namespace = "com.loloscan.app"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications 23 and androidx.core 1.19 need API 37 to
+    // compile against; targetSdk (runtime behaviour) stays at Flutter's default.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
+
+    // Ship ARM only (arm64-v8a + armeabi-v7a). Release builds are made with
+    // --target-platform android-arm,android-arm64, but plugins still bundle
+    // x86 .so files without the Flutter engine for those ABIs, which would
+    // let an x86 device install a build that cannot start. (Flutter's Gradle
+    // plugin resets ndk.abiFilters, so exclude the files instead.)
+    packaging {
+        jniLibs {
+            excludes += listOf("lib/x86_64/**", "lib/x86/**")
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -28,7 +42,11 @@ android {
         applicationId = "com.loloscan.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
+        // Android 8.0+. Adaptive icons, ImageDecoder fallbacks and WorkManager
+        // constraints all behave consistently from API 26.
+        minSdk = 26
+        // OAuth redirect for flutter_appauth (Google Drive, OneDrive, Dropbox, Box).
+        manifestPlaceholders["appAuthRedirectScheme"] = "com.loloscan.app"
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)
@@ -69,4 +87,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

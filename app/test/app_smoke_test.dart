@@ -35,6 +35,9 @@ void main() {
     expect(find.text('Merge PDF'), findsOneWidget);
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    expect(find.text('Migration Center'), findsOneWidget);
+    expect(find.text('Backup & Restore'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('App lock'), 300, scrollable: find.byType(Scrollable).last);
     expect(find.text('App lock'), findsOneWidget);
   });
 

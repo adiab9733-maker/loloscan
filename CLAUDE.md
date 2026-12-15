@@ -32,3 +32,7 @@ Read AGENTS.md too; it holds the shared rules.
 - `pdf` is pinned `<3.14` because `pdf_aes256_encryption.dart` imports `src/` types;
   re-run `test/pdf/encryption_test.dart` and decrypt with pikepdf when bumping.
 - Update docs/FEATURES.md, PROGRESS.md and CHANGELOG.md in the same change as a feature.
+- Cloud providers implement `CloudStore` (`app/lib/core/cloud`); tokens and passwords only via `SecretStore`.
+- Library schema changes: bump `LibraryDatabase.schemaVersion` and add an additive `_vN()` step with a test.
+- Cloud contract tests: `tools/test/cloud_servers.sh` (real WebDAV + S3).
+- Release builds: `--target-platform android-arm,android-arm64`; compileSdk 37 is required by plugins.

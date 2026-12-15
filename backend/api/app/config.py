@@ -17,6 +17,12 @@ class Settings(BaseSettings):
     ai_max_pages_chars: int = 400_000
     soffice_path: str = "soffice"
     tesseract_langs: str = "ara+eng"
+    # Box requires a client secret for its OAuth token exchange, so the app
+    # sends the PKCE code here instead of embedding the secret.
+    box_client_id: str = ""
+    box_client_secret: str = ""
+    # Server-only. Used solely to delete a user's own account on request.
+    supabase_service_role_key: str = ""
 
     @property
     def jwks_url(self) -> str:

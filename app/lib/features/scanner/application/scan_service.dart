@@ -11,6 +11,7 @@ import 'package:pdfrx/pdfrx.dart';
 import 'package:pointycastle/export.dart' show SHA256Digest;
 import 'package:uuid/uuid.dart';
 
+import '../../../core/ocr/ocr_models.dart';
 import '../../../core/pdf/page_layout.dart';
 import '../../../core/pdf/pdf_builder.dart';
 import '../../../core/providers.dart';
@@ -49,6 +50,7 @@ class ScanService {
   ScanService(this._storage, this._repo);
   final AppStorage _storage;
   final DocumentRepository _repo;
+  DocumentRepository get repo => _repo;
   static const _uuid = Uuid();
 
   /// Copies a camera/gallery file into app storage untouched (originals are
@@ -126,16 +128,26 @@ class ScanService {
     _repo.setContentHash(documentId, base64Url.encode(digest));
   }
 
-  /// Imports a PDF: keeps the file and renders page thumbnails via PDFium.
-  Future<Document> importPdf(String sourcePath, {String? password}) async {
+  /// Imports a PDF: keeps the file byte-for-byte (so annotations, signatures
+  /// and watermarks survive) and renders page images via PDFium for the
+  /// editor. An existing text layer becomes the page OCR text, so search
+  /// works immediately without re-running OCR.
+  Future<Document> importPdf(String sourcePath, {String? password, String? title, String? folderId}) async {
     final kept = p.join(_storage.imports.path, '${_uuid.v4()}.pdf');
     await File(sourcePath).copy(kept);
+    final PdfDocument pdf;
+    try {
+      pdf = await PdfDocument.openFile(kept, passwordProvider: password == null ? null : () => password);
+    } catch (_) {
+      await File(kept).delete();
+      rethrow;
+    }
     final doc = _repo.createDocument(
-      title: p.basenameWithoutExtension(sourcePath),
+      title: title ?? p.basenameWithoutExtension(sourcePath),
       kind: DocumentKind.pdf,
       sourcePdfPath: kept,
+      folderId: folderId,
     );
-    final pdf = await PdfDocument.openFile(kept, passwordProvider: password == null ? null : () => password);
     try {
       for (var i = 0; i < pdf.pages.length; i++) {
         final page = pdf.pages[i];
@@ -152,12 +164,50 @@ class ScanService {
         final pg = _repo.addPage(doc.id,
             originalPath: orig, recipe: const EditRecipe(filter: ScanFilter.original));
         await renderPage(pg);
+        final text = await _pdfTextLayer(page);
+        if (text != null) _repo.saveOcr(pg.id, text);
       }
     } finally {
       await pdf.dispose();
     }
     await refreshSize(doc.id);
     return _repo.get(doc.id)!;
+  }
+
+  /// Turns a PDF page's embedded text into OCR lines with real positions
+  /// (union of the character boxes of each line), normalized to the page.
+  static Future<OcrPageResult?> _pdfTextLayer(PdfPage page) async {
+    final raw = await page.loadText();
+    if (raw == null || raw.fullText.trim().isEmpty) return null;
+    final lines = <OcrLine>[];
+    var start = 0;
+    final t = raw.fullText;
+    for (var i = 0; i <= t.length; i++) {
+      if (i < t.length && t[i] != '\n' && t[i] != '\r') continue;
+      final text = t.substring(start, i).trim();
+      if (text.isNotEmpty && start < raw.charRects.length) {
+        var l = double.infinity, r = -double.infinity, top = -double.infinity, b = double.infinity;
+        for (var k = start; k < i && k < raw.charRects.length; k++) {
+          final c = raw.charRects[k];
+          if (c.left < l) l = c.left;
+          if (c.right > r) r = c.right;
+          if (c.top > top) top = c.top;
+          if (c.bottom < b) b = c.bottom;
+        }
+        if (l.isFinite && r.isFinite) {
+          lines.add(OcrLine(
+            text: text,
+            left: (l / page.width).clamp(0, 1),
+            top: (1 - top / page.height).clamp(0, 1),
+            width: ((r - l) / page.width).clamp(0, 1),
+            height: ((top - b) / page.height).clamp(0, 1),
+          ));
+        }
+      }
+      start = i + 1;
+    }
+    if (lines.isEmpty) return null;
+    return OcrPageResult(blocks: [OcrBlock(lines)], engine: 'pdf-text');
   }
 
   Future<Document> importImages(List<String> paths, {ScanMode mode = ScanMode.document}) async {

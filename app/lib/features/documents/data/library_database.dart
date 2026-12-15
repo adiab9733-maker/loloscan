@@ -11,13 +11,14 @@ class LibraryDatabase {
 
   final Database db;
 
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
 
   void migrate() {
     db.execute('PRAGMA foreign_keys = ON;');
     db.execute('PRAGMA journal_mode = WAL;');
     final v = db.select('PRAGMA user_version').first.columnAt(0) as int;
     if (v < 1) _v1();
+    if (v < 2) _v2();
     db.execute('PRAGMA user_version = $schemaVersion');
   }
 
@@ -111,6 +112,134 @@ class LibraryDatabase {
         created_at INTEGER NOT NULL
       );
     ''');
+  }
+
+  /// v2 (LoloScan 1.2): migration, backup, cloud and sync bookkeeping.
+  /// Additive only: existing rows are untouched, so upgrading keeps every
+  /// document, page and setting.
+  void _v2() {
+    db.execute('BEGIN');
+    try {
+      db.execute('''
+        ALTER TABLE documents ADD COLUMN category TEXT;
+        ALTER TABLE documents ADD COLUMN source_app TEXT;
+        ALTER TABLE documents ADD COLUMN source_name TEXT;
+        ALTER TABLE documents ADD COLUMN original_created_at INTEGER;
+        ALTER TABLE documents ADD COLUMN original_modified_at INTEGER;
+        ALTER TABLE documents ADD COLUMN offline INTEGER NOT NULL DEFAULT 1;
+
+        -- SHA-256 of every source file that became (part of) a document.
+        CREATE TABLE file_hashes (
+          sha256 TEXT NOT NULL,
+          document_id TEXT NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+          PRIMARY KEY (sha256, document_id)
+        );
+
+        CREATE TABLE migration_jobs (
+          id TEXT PRIMARY KEY,
+          source TEXT NOT NULL,
+          status TEXT NOT NULL,            -- planned|running|paused|completed|cancelled|failed
+          options_json TEXT NOT NULL,
+          total INTEGER NOT NULL DEFAULT 0,
+          imported INTEGER NOT NULL DEFAULT 0,
+          duplicates INTEGER NOT NULL DEFAULT 0,
+          skipped INTEGER NOT NULL DEFAULT 0,
+          failed INTEGER NOT NULL DEFAULT 0,
+          bytes INTEGER NOT NULL DEFAULT 0,
+          pages INTEGER NOT NULL DEFAULT 0,
+          created_at INTEGER NOT NULL,
+          updated_at INTEGER NOT NULL,
+          finished_at INTEGER
+        );
+        CREATE TABLE migration_items (
+          id TEXT PRIMARY KEY,
+          job_id TEXT NOT NULL REFERENCES migration_jobs(id) ON DELETE CASCADE,
+          position INTEGER NOT NULL,
+          path TEXT NOT NULL,
+          rel_path TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          size INTEGER NOT NULL,
+          sha256 TEXT,
+          pages INTEGER NOT NULL DEFAULT 1,
+          modified_at INTEGER,
+          group_key TEXT,
+          status TEXT NOT NULL,            -- pending|imported|duplicate|skipped|failed
+          decision TEXT,                   -- import|skip|keep_both for duplicates
+          error TEXT,
+          attempts INTEGER NOT NULL DEFAULT 0,
+          document_id TEXT
+        );
+        CREATE INDEX migration_items_job ON migration_items(job_id, position);
+
+        CREATE TABLE cloud_accounts (
+          id TEXT PRIMARY KEY,
+          provider TEXT NOT NULL,
+          label TEXT NOT NULL,
+          config_json TEXT NOT NULL,       -- non-secret settings only; secrets live in secure storage
+          created_at INTEGER NOT NULL,
+          last_used_at INTEGER
+        );
+
+        CREATE TABLE backup_runs (
+          id TEXT PRIMARY KEY,
+          account_id TEXT,
+          destination TEXT NOT NULL,
+          kind TEXT NOT NULL,              -- full|incremental
+          trigger TEXT NOT NULL,           -- manual|scheduled|after_scan
+          status TEXT NOT NULL,            -- running|succeeded|failed|cancelled
+          encrypted INTEGER NOT NULL DEFAULT 0,
+          documents INTEGER NOT NULL DEFAULT 0,
+          bytes INTEGER NOT NULL DEFAULT 0,
+          archive_name TEXT,
+          verified INTEGER NOT NULL DEFAULT 0,
+          error TEXT,
+          started_at INTEGER NOT NULL,
+          finished_at INTEGER
+        );
+
+        -- Content-addressed objects already stored in each cloud account,
+        -- so incremental backups upload only what is new.
+        CREATE TABLE backup_objects (
+          account_id TEXT NOT NULL,
+          area TEXT NOT NULL,              -- backup | sync
+          sha256 TEXT NOT NULL,
+          size INTEGER NOT NULL,
+          PRIMARY KEY (account_id, area, sha256)
+        );
+        -- Avoids re-hashing unchanged files on every backup.
+        CREATE TABLE file_hash_cache (
+          path TEXT PRIMARY KEY,
+          size INTEGER NOT NULL,
+          mtime INTEGER NOT NULL,
+          sha256 TEXT NOT NULL
+        );
+
+        CREATE TABLE sync_records (
+          document_id TEXT NOT NULL,
+          account_id TEXT NOT NULL,
+          base_hash TEXT NOT NULL,         -- content hash both sides agreed on at last sync
+          remote_rev TEXT,
+          synced_at INTEGER NOT NULL,
+          PRIMARY KEY (document_id, account_id)
+        );
+        CREATE TABLE sync_runs (
+          id TEXT PRIMARY KEY,
+          account_id TEXT NOT NULL,
+          status TEXT NOT NULL,
+          uploaded INTEGER NOT NULL DEFAULT 0,
+          downloaded INTEGER NOT NULL DEFAULT 0,
+          conflicts INTEGER NOT NULL DEFAULT 0,
+          deleted INTEGER NOT NULL DEFAULT 0,
+          error TEXT,
+          started_at INTEGER NOT NULL,
+          finished_at INTEGER
+        );
+      ''');
+      db.execute('COMMIT');
+    } catch (_) {
+      db.execute('ROLLBACK');
+      rethrow;
+    }
   }
 
   void close() => db.close();

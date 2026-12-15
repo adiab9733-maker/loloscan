@@ -88,15 +88,22 @@ certificate-based digital signatures (PAdES, server-side, P3).
 | Password-locked folders | Built (biometric/PIN gate) |
 | Archive UI, version history UI | Partial — repository supports both |
 
-## 15–16. Cloud, sharing, collaboration
+## 15–16. Cloud, sharing, collaboration, migration
 
 | Feature | Status |
 |---|---|
-| Supabase schema, RLS on every table, private storage bucket with per-user policies, entitlements, devices, share links, audit log | Built — `backend/supabase/migrations` |
-| Email magic-link sign-in, guest mode | Built |
-| Google / Apple sign-in, background sync engine, conflict resolution, resumable uploads, Wi-Fi-only | Planned (P2) — schema supports optimistic versioning |
-| Native share sheet (WhatsApp, Telegram, mail…), print (AirPrint / Android Print) | Built |
-| Share links (password, expiry, revoke), team folders, comments, Drive/OneDrive/Dropbox/WebDAV | Planned (P3) |
+| Supabase schema, RLS on every table, private storage bucket with per-user policies | Built |
+| LoloScan Cloud account: magic link, Google, Apple, guest mode, sign out everywhere, account deletion | Built (needs Supabase project) |
+| Migration Center: CamScanner and other apps, share/files/folders/ZIP/cloud, 14-step wizard | Built — see docs/MIGRATION_GUIDE.md |
+| Cloud Storage Center: Google Drive, OneDrive, Dropbox, Box, Supabase, Nextcloud/WebDAV, S3 | Built — WebDAV and S3 tested on real servers; others need client ids (docs/CLOUD_SETUP.md) |
+| Automatic incremental backup, encryption, `.loloscanbackup`, selective restore | Built — docs/BACKUP_RESTORE_GUIDE.md |
+| Two-way sync, conflicts, cloud-only documents, mass-deletion guard | Built |
+| Storage Manager | Built |
+| Native share sheet, print | Built |
+| Team folders, comments | Planned (P3) |
+| iCloud | Not available on Android |
+
+Full status by requirement: docs/FEATURE_PARITY.md.
 
 ## 18. QR & barcodes — Built
 Scan with history, copy/share, never auto-open links; generate text/URL/Wi-Fi/email/contact codes.
@@ -114,7 +121,8 @@ views planned (P2).
 | App lock (fingerprint/face + PIN, PBKDF2 210k, Keystore/Keychain, backoff), auto-lock, app-switcher hiding, Android screenshot blocking | Built |
 | No secrets in the app (dart-define, anon key only), server JWT verification via JWKS, rate limiting, upload size limits | Built |
 | Encrypted local vault for locked folders (AES-256-GCM files) | Planned (P2) |
-| 2FA, device revocation UI, account deletion / data export endpoints | Planned (P2) |
+| Account deletion (`DELETE /v1/account`), portable encrypted export | Built |
+| 2FA, device revocation UI | Planned (P2) |
 
 ## 21. Offline — every Built item in sections 3–8, 14, 18–20 works without internet.
 Tiles that need a server are labelled "Needs internet" in the UI.

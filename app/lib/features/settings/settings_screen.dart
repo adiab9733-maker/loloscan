@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/router/app_router.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
+import '../backup/application/background_jobs.dart' show appVersion;
 import '../billing/entitlements.dart';
 import '../security/app_lock_gate.dart';
 import '../splash/brand_mark.dart';
@@ -41,12 +44,15 @@ class SettingsScreen extends ConsumerWidget {
           leading: CircleAvatar(child: Icon(user == null ? Icons.person_outline : Icons.person)),
           title: Text(user?.email ?? t.guestMode),
           subtitle: Text('${t.edition}: ${ent.plan.name}'),
-          trailing: !AppConfig.cloudConfigured
-              ? null
-              : user == null
-                  ? FilledButton.tonal(onPressed: () => _signIn(context), child: Text(t.signIn))
-                  : TextButton(onPressed: () => Supabase.instance.client.auth.signOut(), child: Text(t.signOut)),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push(Routes.account),
         ),
+        _Header(t.dataAndCloud),
+        _Nav(Icons.move_down, t.migrationCenter, t.migrationCenterSubtitle, Routes.migrate),
+        _Nav(Icons.cloud_outlined, t.cloudStorage, t.connectedAccounts, Routes.cloud),
+        _Nav(Icons.backup_outlined, t.backupRestore, t.backupRestoreSubtitle, Routes.backup),
+        _Nav(Icons.sync, t.syncCenter, t.syncCenterSubtitle, Routes.sync),
+        _Nav(Icons.pie_chart_outline, t.storageManager, t.storageManagerSubtitle, Routes.storage),
         _Header(t.appearance),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -101,19 +107,13 @@ class SettingsScreen extends ConsumerWidget {
           onChanged: c.setScreenshotProtection,
         ),
         _Header(t.privacy),
+        _Nav(Icons.shield_outlined, t.privacySecurity, t.privacySecuritySubtitle, Routes.privacy),
         SwitchListTile(secondary: const Icon(Icons.auto_awesome), title: Text(t.aiConsent), subtitle: Text(t.aiConsentBody), value: s.aiConsent, onChanged: c.setAiConsent),
-        SwitchListTile(
-          secondary: const Icon(Icons.cloud_outlined),
-          title: Text(t.cloudBackup),
-          value: s.cloudBackup,
-          onChanged: user == null ? null : c.setCloudBackup,
-        ),
-        SwitchListTile(secondary: const Icon(Icons.wifi), title: Text(t.wifiOnly), value: s.wifiOnly, onChanged: c.setWifiOnly),
         _Header(t.about),
         AboutListTile(
           icon: const Icon(Icons.info_outline),
           applicationName: t.appName,
-          applicationVersion: '1.1.0',
+          applicationVersion: appVersion,
           applicationIcon: SizedBox.square(dimension: 56, child: CustomPaint(painter: BrandMarkPainter())),
           applicationLegalese: t.tagline,
           aboutBoxChildren: [
@@ -127,22 +127,22 @@ class SettingsScreen extends ConsumerWidget {
       ]),
     );
   }
+}
 
-  Future<void> _signIn(BuildContext context) async {
-    final email = TextEditingController();
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(AppLocalizations.of(ctx).signIn),
-        content: TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email')),
-        actions: [FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Send link'))],
-      ),
-    );
-    if (ok == true && email.text.contains('@')) {
-      // Passwordless magic link; Google/Apple use signInWithOAuth / native.
-      await Supabase.instance.client.auth.signInWithOtp(email: email.text.trim(), emailRedirectTo: 'com.loloscan.app://login-callback');
-    }
-  }
+class _Nav extends StatelessWidget {
+  const _Nav(this.icon, this.title, this.subtitle, this.route);
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String route;
+  @override
+  Widget build(BuildContext context) => ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(subtitle),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push(route),
+      );
 }
 
 class _Header extends StatelessWidget {

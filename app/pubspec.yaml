@@ -2,7 +2,7 @@ name: loloscan
 description: "LoloScan: offline-first document scanner, OCR and PDF suite."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.14.3
@@ -42,6 +42,14 @@ dependencies:
   pointycastle: ^4.0.0
   http: ^1.7.0
   cupertino_ui: ^1.1.8
+  workmanager: ^0.10.10
+  flutter_appauth: ^13.2.0
+  archive: ^4.7.1
+  crypto: ^3.0.8
+  flutter_local_notifications: ^23.1.0
+  connectivity_plus: ^7.3.2
+  xml: ^7.2.0
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

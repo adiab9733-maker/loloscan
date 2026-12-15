@@ -177,5 +177,676 @@
   "storeName": "LoloScan – AI Scanner & PDF",
   "tagline": "Scan Smart. Live Paperless.",
   "shareMessage": "Shared with LoloScan",
-  "aboutBody": "LoloScan scans, reads and protects your documents on your device."
+  "aboutBody": "LoloScan scans, reads and protects your documents on your device.",
+  "accessKey": "Access key ID",
+  "accountDeleted": "Your LoloScan Cloud account was deleted.",
+  "agree": "I agree",
+  "allowMobileData": "Allow mobile data",
+  "allowMobileDataBody": "Back up over mobile data when Wi-Fi is not available. Charges from your carrier may apply.",
+  "alreadyInLibrary": "Already in your library",
+  "analyzing": "Analyzing files…",
+  "appPassword": "App password",
+  "areaDatabase": "Library database",
+  "areaExports": "Exports",
+  "areaImports": "Imported originals",
+  "areaOriginals": "Original scans",
+  "areaRendered": "Edited pages",
+  "areaSignatures": "Signatures",
+  "areaTemp": "Temporary files",
+  "areaThumbs": "Thumbnails",
+  "autoSync": "Automatic sync",
+  "autoSyncBody": "Sync in the background after changes and every few hours.",
+  "back": "Back",
+  "backingUp": "Backing up…",
+  "backupDestination": "Backup destination",
+  "backupFileShareText": "LoloScan backup",
+  "backupHistory": "Backup history",
+  "backupNow": "Back up now",
+  "backupPassword": "Backup password",
+  "backupPasswordWarning": "At least 8 characters. Without this password the backup cannot be opened, and LoloScan cannot recover it for you.",
+  "backupRestore": "Backup & Restore",
+  "backupRestoreSubtitle": "Automatic and encrypted backups",
+  "batteryNote": "Android may delay background backups to save battery.",
+  "browse": "Browse",
+  "bucket": "Bucket",
+  "camScannerSafety": "LoloScan only reads copies of your files. Your CamScanner documents and account are never changed, and LoloScan never asks for your CamScanner password.",
+  "cancelMigrationBody": "Documents already imported stay in your library. You can start the remaining files again later.",
+  "chooseCamScannerFolder": "Choose the CamScanner export folder",
+  "chooseExportedFiles": "Choose exported files",
+  "chooseFiles": "Choose files",
+  "chooseFolder": "Choose folder",
+  "chooseRestorePoint": "Choose a restore point",
+  "cleanUp": "Clean up",
+  "clearTemporaryFiles": "Clear temporary files",
+  "clearTemporaryFilesBody": "Import staging, exports and cache. Your documents are not touched.",
+  "cloudConsentBody": "LoloScan will upload copies of your documents to the cloud account you choose, only for backup and sync that you turn on. Nothing is uploaded to LoloScan servers unless you choose LoloScan Cloud. You can withdraw this at any time in Privacy & Security.",
+  "cloudConsentShort": "Required before any document is uploaded",
+  "cloudConsentTitle": "Allow uploading documents to my cloud",
+  "cloudConsentWithdrawBody": "Turning this off stops backup and sync uploads right away. Files already in your cloud are not deleted.",
+  "cloudNotConfiguredBody": "LoloScan Cloud is not configured in this build. Everything else works without an account, and you can back up to your own Google Drive, OneDrive, Dropbox, Box, WebDAV or S3 storage.",
+  "cloudOnlyDocuments": "Cloud-only documents",
+  "cloudStorage": "Cloud Storage",
+  "connectAccount": "Connect account",
+  "connectCloudFirst": "Connect a cloud account first",
+  "connectedAccounts": "Connected accounts",
+  "copyShareLink": "Copy share link",
+  "copyingFolder": "Copying folder…",
+  "credentialsStorage": "Where sign-ins are kept",
+  "credentialsStorageBody": "Cloud tokens and passwords are kept in the Android Keystore on this device, never in backups or on LoloScan servers.",
+  "dataAndCloud": "Data & Cloud",
+  "deleteAccount": "Delete account",
+  "deleteAccountBody": "This permanently deletes your LoloScan Cloud account and every file stored in it. Documents on this device stay. This cannot be undone.",
+  "deleteAccountHint": "Removes your cloud account and its files",
+  "deleteAccountNeedsApi": "Needs the LoloScan API, which is not configured in this build",
+  "destination": "Destination",
+  "disconnect": "Disconnect",
+  "disconnectAll": "Disconnect all cloud accounts",
+  "disconnectAllBody": "Sign-in tokens are removed from this device and revoked where the provider allows. Files in your cloud are not deleted.",
+  "disconnectBody": "LoloScan will forget this account on this device. Files in the cloud are not deleted.",
+  "documentsLabel": "Documents",
+  "downloadAndShare": "Download and share",
+  "downloadForOffline": "Download for offline use",
+  "downloadedForOffline": "Available offline",
+  "duplicateInSelection": "Duplicate within this selection",
+  "duplicates": "Duplicates",
+  "duplicatesLabel": "Duplicates",
+  "email": "Email",
+  "emptyFolder": "This folder is empty",
+  "emptyRecycleBin": "Empty recycle bin",
+  "encryptBackups": "Encrypt backups",
+  "encryptBackupsBody": "AES-256 with your own password. Needed to include signatures.",
+  "encryption": "Encryption",
+  "encryptionOff": "Off",
+  "encryptionOn": "On (AES-256)",
+  "endpoint": "Endpoint URL",
+  "enterBackupPassword": "Enter the password used when this backup was made.",
+  "errorLog": "Error log",
+  "exportBackupBody": "Create one .loloscanbackup file with all documents, folders, tags and text. A password encrypts it with AES-256.",
+  "exportBackupFile": "Export backup file",
+  "exportBackupFileBody": "A single file you can keep anywhere",
+  "exportThenImport": "Export from the app, then import here",
+  "failedFiles": "Failed files",
+  "freeUpSpace": "Free up space",
+  "fromCloudStorage": "From cloud storage",
+  "genericExportSteps": "1. Open the other app and select your documents.\n2. Choose Share or Export as PDF (or images).\n3. Pick LoloScan from the share sheet, or save to a folder and choose it here.\n\nYour files in the other app are not changed.",
+  "googleDriveRecommended": "Google Drive is recommended on Android. LoloScan only sees the files it creates or that you open with it.",
+  "groupImages": "Group images into documents",
+  "groupImagesBody": "Images in the same folder become pages of one document, in name order.",
+  "guestModeBody": "Everything works offline without an account.",
+  "httpsOnly": "Only HTTPS servers are accepted.",
+  "iCloudNote": "iCloud Drive has no Android access. Export from iPhone to Files, then share to LoloScan.",
+  "ifDocumentExists": "If a document already exists",
+  "importFromCamScanner": "Import from CamScanner",
+  "importFromCamScannerBody": "PDFs, images, folders and ZIP exports, with names and order kept",
+  "importFromCamScannerHomeBody": "Bring your documents over in a few steps",
+  "importFromOtherApps": "Import from other apps",
+  "importFromOtherAppsBody": "Adobe Scan, Microsoft Lens, Genius Scan and more",
+  "importToLibrary": "Import to library",
+  "importZip": "Import ZIP",
+  "includeSignatures": "Include signatures",
+  "includeSignaturesBody": "Only when backups are encrypted.",
+  "integrityVerified": "Integrity verified",
+  "integrityVerifiedBody": "Every imported file was re-read and matched its SHA-256 checksum.",
+  "interruptedImport": "An import was interrupted",
+  "keepBoth": "Keep both",
+  "largestDocuments": "Largest documents",
+  "libraryRoot": "Library (top level)",
+  "linkCopied": "Link copied",
+  "loading": "Loading…",
+  "localFirstBody": "Your documents are stored on this device. Nothing is uploaded unless you turn on backup or sync, or you choose an online feature and agree to it.",
+  "localFirstTitle": "Your documents stay on your device",
+  "loloScanCloud": "LoloScan Cloud",
+  "magicLinkBody": "We will email you a sign-in link. No password needed.",
+  "massDeletionConfirm": "Delete them",
+  "massDeletionTitle": "Many deletions",
+  "methodCloud": "Method 3: from cloud storage",
+  "methodExportFolder": "Method 2: export to a folder",
+  "methodShare": "Method 1: share to LoloScan",
+  "migrating": "Importing…",
+  "migrationCenter": "Migration Center",
+  "migrationCenterSubtitle": "Import from CamScanner and other apps",
+  "migrationHistory": "Migration history",
+  "migrationReport": "Migration report",
+  "migrationWizard": "Import wizard",
+  "moveToRecycleBin": "Move to recycle bin",
+  "neverBackedUp": "Not backed up yet",
+  "noBackupsFound": "No backups found in this account",
+  "noBackupsYet": "No backups yet",
+  "noCloudAccounts": "No accounts connected yet",
+  "noCloudOnlyDocuments": "All documents are on this device",
+  "noFoldersSelected": "No folders selected",
+  "noMigrationsYet": "No imports yet",
+  "noSyncYet": "Not synced yet",
+  "notABackup": "This is not a valid LoloScan backup.",
+  "nothingSyncedYet": "Nothing is synced yet. Run a sync first.",
+  "openLibrary": "Open library",
+  "optimizePdfs": "Optimize PDFs",
+  "optimizePdfsBody": "Compress a PDF into a new copy. The original stays.",
+  "otherAppsNote": "Most scanner apps can share or export PDFs and images. LoloScan imports them with names, order and text kept. Your files in the other app are never changed.",
+  "otherScannerApp": "Another scanner app",
+  "pagesLabel": "Pages",
+  "passwordRequiredHint": "Password protected. Retry and enter its password.",
+  "passwordRules": "Use at least 8 characters, and make both entries match.",
+  "pause": "Pause",
+  "portableBackup": "Portable backup",
+  "preserveHierarchy": "Keep folder structure",
+  "privacySecurity": "Privacy & Security",
+  "privacySecuritySubtitle": "What leaves your device, and your consents",
+  "quotaUnknown": "Storage use not reported by this provider",
+  "recommended": "Recommended",
+  "reconnect": "Reconnect",
+  "recycleBin": "Recycle bin",
+  "refresh": "Refresh",
+  "region": "Region",
+  "removeDuplicates": "Remove duplicates",
+  "replaceConfirm": "The current local copies will be moved to the recycle bin and replaced by the backup versions. Continue?",
+  "replaceExisting": "Replace existing",
+  "replaceExistingBody": "The current copy moves to the recycle bin",
+  "restoreFinished": "Restore finished",
+  "restoreFromFile": "Restore from file",
+  "restoreFromFileBody": "Open a .loloscanbackup file",
+  "restorePreferences": "Restore app preferences",
+  "restoring": "Restoring…",
+  "retryFailed": "Retry failed files",
+  "review": "Review",
+  "schedule": "Schedule",
+  "scheduleAfterScan": "After each scan",
+  "scheduleDaily": "Daily",
+  "scheduleHourly": "Hourly",
+  "scheduleManual": "Manual only",
+  "scheduleWeekly": "Weekly",
+  "secretKey": "Secret access key",
+  "selectAll": "Select all",
+  "selectNone": "Select none",
+  "selectSourcesHint": "Choose files, a folder or a ZIP to import.",
+  "sendLink": "Send link",
+  "serverUrl": "Server URL",
+  "setPasswordFirst": "Set a backup password first.",
+  "shareLinkUnsupported": "This provider does not offer share links here.",
+  "sharedFiles": "Shared files",
+  "signInExpired": "Sign-in expired. Reconnect the account.",
+  "signInWithApple": "Continue with Apple",
+  "signInWithEmail": "Continue with email",
+  "signInWithGoogle": "Continue with Google",
+  "signOutBody": "Documents on this device stay",
+  "signOutEverywhere": "Sign out on all devices",
+  "signedInBody": "Signed in to LoloScan Cloud",
+  "sizeLabel": "Size",
+  "skipBackupArchive": "LoloScan backup: use Restore instead",
+  "skipCorrupt": "Damaged file",
+  "skipDuplicates": "Skip duplicates",
+  "skipExisting": "Skip",
+  "skipUnreadable": "Could not be read",
+  "skipUnsafe": "Unsafe path inside ZIP",
+  "skipUnsupported": "Unsupported file type",
+  "startMigration": "Start import",
+  "storageManager": "Storage Manager",
+  "storageManagerSubtitle": "See what uses space and free it safely",
+  "syncAccount": "Sync account",
+  "syncCenter": "Sync Center",
+  "syncCenterSubtitle": "Keep your devices up to date",
+  "syncChooseAccount": "Choose an account to sync with",
+  "syncDeletions": "Sync deletions",
+  "syncDeletionsBody": "Off: deleting here never deletes the cloud copy. On: deletions move to the recycle bin on other devices.",
+  "syncFolders": "Folders to sync",
+  "syncHistory": "Sync history",
+  "syncNow": "Sync now",
+  "syncOff": "Sync is off",
+  "thisDevice": "This device",
+  "typeDeleteToConfirm": "Type DELETE to confirm",
+  "uploadDocument": "Upload a document",
+  "useForBackup": "Use for backup",
+  "useYourAccount": "Use your own account",
+  "username": "Username",
+  "verifying": "Verifying…",
+  "webdavUrl": "WebDAV URL",
+  "whatLeavesDevice": "What leaves your device",
+  "whatLeavesDeviceBody": "Backup and sync: copies to the cloud account you chose. AI tools and cloud OCR: only the pages you send, after you agree. Never: your CamScanner or cloud passwords, or the app lock PIN.",
+  "whileCharging": "Only while charging",
+  "wholeLibrary": "Whole library",
+  "withPassword": "With password",
+  "withoutPassword": "Without password",
+  "working": "Working…",
+  "wrongPassword": "Wrong password, or the file was changed.",
+  "accountsCount": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "@accountsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "analyzeFiles": "{count, plural, =1{Analyze 1 item} other{Analyze {count} items}}",
+  "@analyzeFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "andMore": "…and {count} more",
+  "@andMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupDone": "Backup finished: {files} files uploaded ({size})",
+  "@backupDone": {
+    "placeholders": {
+      "files": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "backupIncomplete": "This restore point is missing {count} files. Choose another one.",
+  "@backupIncomplete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccountFailed": "Could not delete the account (error {code}). Nothing was deleted on this device.",
+  "@deleteAccountFailed": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "documentsCount": "{count, plural, =1{1 document} other{{count} documents}}",
+  "@documentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "documentsSelected": "{selected} of {total} documents selected",
+  "@documentsSelected": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicateGroupsCount": "{count, plural, =1{1 group of identical documents} other{{count} groups of identical documents}}",
+  "@duplicateGroupsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesSkippedCount": "Duplicates skipped: {count}",
+  "@duplicatesSkippedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyRecycleBinBody": "{count, plural, =1{1 document will be deleted permanently. This cannot be undone.} other{{count} documents will be deleted permanently. This cannot be undone.}}",
+  "@emptyRecycleBinBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "failedCount": "Failed: {count}",
+  "@failedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSpace": "Free on device: {size}",
+  "@freeSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "freeUpSpaceBody": "{count, plural, =1{1 synced document will keep only its thumbnail on this device. It stays in your cloud and downloads again when you open it from Sync Center.} other{{count} synced documents will keep only their thumbnails on this device. They stay in your cloud and download again from Sync Center.}}",
+  "@freeUpSpaceBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeUpSpaceHint": "Keep synced documents in the cloud only. Cloud-only now: {count}",
+  "@freeUpSpaceHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freedSpace": "Freed {size}",
+  "@freedSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "importAllHere": "{count, plural, =1{Import 1 file here} other{Import {count} files here}}",
+  "@importAllHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importProgressCounts": "{done} of {total}",
+  "@importProgressCounts": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "importSummary": "Imported {imported} · duplicates {duplicates} · failed {failed} · skipped {skipped}",
+  "@importSummary": {
+    "placeholders": {
+      "imported": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      },
+      "failed": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "importedCount": "Imported: {count}",
+  "@importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "keptLocal": "{count} kept on device (unsynced changes)",
+  "@keptLocal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastBackup": "Last backup: {date}",
+  "@lastBackup": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSignIn": "Last sign-in: {date}",
+  "@lastSignIn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSync": "Last sync: {date}",
+  "@lastSync": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lowStorageWarning": "Not enough free space. About {size} is needed.",
+  "@lowStorageWarning": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "magicLinkSent": "Check {email} for your sign-in link.",
+  "@magicLinkSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "massDeletionBody": "This sync would delete {count} of {total} synced documents. This often means a folder was removed by mistake. Deleted documents go to the recycle bin. Continue?",
+  "@massDeletionBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "movedToRecycleBin": "{count, plural, =1{1 document moved to the recycle bin} other{{count} documents moved to the recycle bin}}",
+  "@movedToRecycleBin": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nextBackup": "Next backup: around {date}",
+  "@nextBackup": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notConfiguredInBuild": "Not configured in this build ({what})",
+  "@notConfiguredInBuild": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordProtectedFound": "{count, plural, =1{1 password-protected PDF found. You will be asked for its password.} other{{count} password-protected PDFs found. You will be asked for their passwords.}}",
+  "@passwordProtectedFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "preserveHierarchyBody": "{count, plural, =1{Recreate 1 folder in your library} other{Recreate {count} folders in your library}}",
+  "@preserveHierarchyBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "previewSelection": "{selected} of {total} selected",
+  "@previewSelection": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quotaUsed": "{used} used",
+  "@quotaUsed": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      }
+    }
+  },
+  "quotaUsedOf": "{used} of {total} used",
+  "@quotaUsedOf": {
+    "placeholders": {
+      "used": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "recycleBinCount": "{count} documents, kept for 30 days",
+  "@recycleBinCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "removeDuplicatesBody": "{count, plural, =1{1 extra copy will move to the recycle bin. The oldest copy of each document is kept.} other{{count} extra copies will move to the recycle bin. The oldest copy of each document is kept.}}",
+  "@removeDuplicatesBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreFrom": "Restore from {name}",
+  "@restoreFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreSummary": "Restored {restored} · duplicates skipped {duplicates} · kept both {keptBoth} · replaced {replaced} · skipped {skipped} · damaged {damaged}",
+  "@restoreSummary": {
+    "placeholders": {
+      "restored": {
+        "type": "int"
+      },
+      "duplicates": {
+        "type": "int"
+      },
+      "keptBoth": {
+        "type": "int"
+      },
+      "replaced": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      },
+      "damaged": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleLabel": "Schedule: {name}",
+  "@scheduleLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "skippedCount": "Skipped: {count}",
+  "@skippedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "skippedFiles": "{count, plural, =1{1 file will be skipped} other{{count} files will be skipped}}",
+  "@skippedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncFailed": "Sync failed: {error}",
+  "@syncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "syncOnWith": "Syncing with {name}",
+  "@syncOnWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "syncSummary": "Uploaded {up} · downloaded {down} · conflicts {conflicts}",
+  "@syncSummary": {
+    "placeholders": {
+      "up": {
+        "type": "int"
+      },
+      "down": {
+        "type": "int"
+      },
+      "conflicts": {
+        "type": "int"
+      }
+    }
+  },
+  "usedByLoloScan": "LoloScan uses {size}",
+  "@usedByLoloScan": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingChanges": "Waiting to upload: {count}",
+  "@pendingChanges": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "s3KeyAdvice": "Use an access key limited to this one bucket. It is stored in the Android Keystore on this device only.",
+  "csShare1Title": "Open CamScanner and select documents",
+  "csShare1Body": "Long-press a document, then select every document you want to move.",
+  "csShare2Title": "Tap Share and choose PDF",
+  "csShare2Body": "PDF keeps all pages and the text layer. Choose JPG if you prefer separate images.",
+  "csShare3Title": "Pick LoloScan",
+  "csShare3Body": "LoloScan opens the import wizard and shows what will be imported before anything is saved.",
+  "csFolder1Title": "Save documents to your device",
+  "csFolder1Body": "In CamScanner, use Share or Export and save the PDFs or images to a folder, for example Documents/CamScanner.",
+  "csFolder2Title": "Choose that folder here",
+  "csFolder2Body": "Internal storage, SD card and USB drives all work. Android asks you to allow access to that one folder only.",
+  "csFolder3Title": "Review and import",
+  "csFolder3Body": "Sub-folders become folders in LoloScan, and duplicates are detected by SHA-256 so nothing is imported twice.",
+  "csCloud1Title": "Send PDFs to your cloud from CamScanner",
+  "csCloud1Body": "Share or upload the documents to Google Drive, OneDrive or Dropbox.",
+  "csCloud2Title": "Import from Cloud Storage",
+  "csCloud2Body": "Connect the same account in LoloScan, open the folder and choose Import."
 }

@@ -126,6 +126,12 @@ class DocumentRepository {
 
   List<Document> recent({int limit = 10}) => list(limit: limit);
 
+  /// The untouched PDF kept for an imported PDF document.
+  String? sourcePdfPath(String id) {
+    final r = _ldb.db.select('SELECT source_pdf_path FROM documents WHERE id = ?', [id]);
+    return r.isEmpty ? null : r.first['source_pdf_path'] as String?;
+  }
+
   void rename(String id, String title) {
     _touch(id, 'title = ?', [title.trim()]);
     _ldb.db.execute('UPDATE search_index SET title = ? WHERE document_id = ?',

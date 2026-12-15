@@ -26,3 +26,11 @@ with Redis-backed limits first. Health check: `GET /healthz`.
 - Previous internal id `app.waraqa.waraqa` was never published or registered with any
   service, so no store, auth, billing or deep-link migration is needed.
 - Env var prefix changed from `WARAQA_` to `LOLOSCAN_`: update any existing `.env`.
+
+## 1.2.0 additions
+- Supabase Auth redirect URLs: add `loloscan://login-callback`.
+- API env: `LOLOSCAN_BOX_CLIENT_ID`, `LOLOSCAN_BOX_CLIENT_SECRET` (Box),
+  `LOLOSCAN_SUPABASE_SERVICE_ROLE_KEY` (account deletion only).
+- Cloud provider registration: docs/CLOUD_SETUP.md.
+- Play Console: upload the AAB signed with the LoloScan release key (or enrol
+  in Play App Signing and register Play's SHA-1 with Google/Microsoft/Dropbox).
